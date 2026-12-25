@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulación de animaciones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color:#f2f5ff;font:16px/1.5 Silkscreen,system-ui,sans-serif;background:#0a1233 url(bg/01.jpg) center bottom/cover fixed}
+body::before{content:"";position:fixed;inset:0;background:#050b28cc;z-index:-1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+main{max-width:640px;margin:0 auto;padding:22px 16px 40px}
+h1{font:16px/1.4 'Press Start 2P',monospace;margin:0 0 6px;text-shadow:3px 3px 0 #000}
+.sub{margin:0 0 20px;color:#9fb0d6;font-size:14px}
+.card{background:#0a1233e6;border:4px solid #000;box-shadow:inset 0 0 0 3px #5f8fe8,inset 0 0 0 6px #1c2c66,6px 6px 0 #0008;padding:16px;margin-bottom:16px}
+.card h2{font:11px/1.5 'Press Start 2P',monospace;margin:0 0 10px;color:#ffd23f}
+.card p{margin:0 0 12px;font-size:14px;color:#cfe0ff}
+label{display:block;font-size:13px;color:#9fb0d6;margin-bottom:6px}
+select,input{width:100%;font:16px Silkscreen,sans-serif;padding:10px;min-height:44px;background:#14204c;color:#fff;border:3px solid #000;box-shadow:inset 0 0 0 2px #2b3d7a;margin-bottom:12px}
+button{font:10px/1.4 'Press Start 2P',monospace;padding:14px 12px;min-height:48px;border:4px solid #000;cursor:pointer;color:#fff;background:#1d5a17;box-shadow:inset 0 0 0 3px #57d94a,5px 5px 0 #0008;width:100%;margin-bottom:10px}
+button.b{background:#1b2b62;box-shadow:inset 0 0 0 3px #5f8fe8,5px 5px 0 #0008}
+button.r{background:#5a1b1b;box-shadow:inset 0 0 0 3px #ff7b7b,5px 5px 0 #0008}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+a{color:#9fb0d6}
+.note{font-size:12px;color:#8ea3d6;text-align:center}
+</style>
+</head>
+<body>
+<main>
+ <h1>Simulación de animaciones</h1>
+ <p class="sub">Para que veas cómo se ven. Nada de esto cambia los datos reales de la app.</p>
+
+ <div class="card"><h2>Payaso nuevo</h2>
+  <p>Base temblando → destello → payaso brincando y su frase (si ya la tiene). Después sale su fondo.</p>
+  <label for="lv">Payaso</label><select id="lv"></select>
+  <div class="two"><button type="button" id="one">Ver payaso + fondo</button><button type="button" class="b" id="many">Subir 3 niveles</button></div>
+ </div>
+
+ <div class="card"><h2>Fondo nuevo</h2>
+  <p>La pantalla que aparece después de cada payaso, con el botón "Usar este fondo".</p>
+  <label for="bg">Fondo</label><select id="bg"></select>
+  <button type="button" class="b" id="fondo">Ver fondo nuevo</button>
+ </div>
+
+ <div class="card"><h2>Perdió monedas</h2>
+  <p>El soldado entra caminando y rompe la pantalla a golpes.</p>
+  <div class="two"><div><label for="lm">Monedas</label><input id="lm" type="number" min="1" value="7"></div><div><label for="ln">Tareas no hechas</label><input id="ln" type="number" min="1" value="2"></div></div>
+  <button type="button" class="r" id="perdida">Ver pantalla rota</button>
+ </div>
+
+ <div class="card"><h2>Todo seguido</h2>
+  <p>Como lo vería ella un día en que perdió monedas y subió de nivel.</p>
+  <button type="button" id="all">Ver secuencia completa</button>
+ </div>
+ <p class="note"><a href="admin.html">Volver al panel</a></p>
+</main>
+
+<script src="core.js"></script>
+<script src="unlock.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),U=window.UNLOCK,C=window.CORE;
+// aquí no se llama a CORE.init: la simulación no lee ni guarda datos
+$('lv').innerHTML=U.levels.map((l,i)=>`<option value="${i+1}">Nivel ${i+1} · ${l[2]}${U.SND[l[0]]?' (con frase)':''}</option>`).join('');
+$('lv').value=2;
+$('bg').innerHTML=C.BGS.map((b,i)=>`<option value="${i}">${b.n} · con ${U.levels[C.BG_LVL[i]-1][2]}</option>`).join('');
+$('bg').value=1;
+U.onUseBg=i=>{document.body.style.backgroundImage=`url(${C.BGS[i].img})`};
+$('one').addEventListener('click',()=>U.queue([+$('lv').value]));
+$('many').addEventListener('click',()=>{const l=Math.min(+$('lv').value,14);U.queue([l,l+1,l+2])});
+$('fondo').addEventListener('click',()=>{const i=+$('bg').value;U.queueBg?U.queueBg(i):U.queue([i+1])});
+$("perdida").addEventListener('click',()=>U.loss(Math.max(1,+$('lm').value||7),Math.max(1,+$('ln').value||2),()=>{}));
+$('all').addEventListener('click',()=>U.loss(7,2,()=>U.queue([+$('lv').value])));
+}
+</script>
+</body>
+</html>

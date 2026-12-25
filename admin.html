@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel de administración</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f3,#0d1412);--card:light-dark(#fff,#16201d);--ink:light-dark(#14201c,#e7efe9);--mut:light-dark(#5b6b65,#9db0a8);--line:light-dark(#dfe5e1,#26332f);--brand:#00463c;--lime:#e6f5c8;--ok:#1f8a4c;--bad:#e0523f;--wait:#c77d00;--okbg:light-dark(#e3f4ea,#12301f);--badbg:light-dark(#fde8e4,#3a1a15);--waitbg:light-dark(#fff2d6,#33270c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Inter Tight',Inter,sans-serif;line-height:1.1;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #7cc4ff;outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#020a24">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+
+<style>
+#lock{position:fixed;inset:0;z-index:50;background:var(--brand);color:#fff;display:grid;place-items:center;padding:20px}
+#lock form{width:min(340px,100%);text-align:center}
+#lock h1{font-size:30px;margin-bottom:6px}
+#lock p{color:var(--lime);margin:0 0 20px}
+#pin{width:100%;font-size:28px;letter-spacing:12px;text-align:center;padding:12px;border:0;border-radius:10px;background:#fff;color:#00463c}
+#lock button{width:100%;margin-top:12px;padding:14px;border:0;border-radius:10px;background:var(--lime);color:#00463c;font-weight:600;font-size:17px}
+#pinerr{min-height:24px;color:#ffb4a8;margin-top:8px}
+</style>
+<div id="lock"><form id="pinf"><h1>Panel de administración</h1><p>Escribe tu PIN</p><input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="PIN"><button type="submit">Entrar</button><div id="pinerr"></div><p style="font-size:13px;margin-top:10px">PIN inicial: 1234 (cámbialo en Ajustes)</p></form></div>
+
+<style>
+header{background:var(--brand);color:#fff;padding:16px 16px 0}
+.hw{max-width:1100px;margin:auto}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top h1{font-size:clamp(22px,4vw,32px);margin-inline-end:auto}
+.top a{color:var(--lime);font-size:14px}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;margin-top:16px;background:#ffffff22;border-top:1px solid #ffffff22}
+.kpi div{background:var(--brand);padding:12px 4px 14px}
+.kpi b{display:block;font:700 clamp(22px,4vw,30px)/1 'Inter Tight',sans-serif}
+.kpi span{font-size:13px;color:var(--lime)}
+.kpi .warn b{color:#ff9d8a}
+@media(max-width:600px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+nav.tabs{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--line)}
+nav.tabs .hw{display:flex;gap:4px;overflow-x:auto;padding:0 12px}
+nav.tabs button{flex:none;border:0;background:none;padding:14px 14px 12px;font-weight:600;color:var(--mut);border-bottom:3px solid transparent;min-height:48px}
+nav.tabs button.on{color:var(--ink);border-color:var(--brand)}
+nav.tabs .n{display:inline-block;min-width:22px;padding:0 6px;margin-left:6px;border-radius:11px;background:var(--bad);color:#fff;font-size:13px}
+main{max-width:1100px;margin:auto;padding:20px 16px 80px}
+section[hidden]{display:none}
+h2{font-size:24px;margin:8px 0 14px}
+h3{font-size:18px;margin:22px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px}
+.muted{color:var(--mut);font-size:14px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 14px;min-height:44px;font-weight:600}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.bad{background:var(--card);border-color:var(--bad);color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
+.chip.p{background:var(--line);color:var(--mut)}.chip.w{background:var(--waitbg);color:var(--wait)}.chip.ok,.chip.racha{background:var(--okbg);color:var(--ok)}.chip.no,.chip.miss,.chip.falta,.chip.combo,.chip.no{background:var(--badbg);color:var(--bad)}
+.chip.opt{background:light-dark(#e8eefc,#1b2540);color:light-dark(#2b4fa8,#9fb8ff)}
+.fl{display:grid;gap:14px}.flv h4{margin:0 0 8px;font-size:14px}.flb{display:flex;flex-wrap:wrap;gap:8px}
+.flb button{display:flex;align-items:center;gap:8px;text-align:start;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;font-size:14px;min-height:44px}
+.flb button:hover{border-color:var(--bad)}.flb .ico{width:30px;height:30px}.flb b{color:var(--bad);white-space:nowrap}.flb small{display:block;color:var(--bad);font-size:12px}
+.pedb{font-size:12px;padding:4px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);cursor:pointer;white-space:nowrap}.pedb.on{background:#ffd23f;border-color:#c99700;color:#000;font-weight:700}
+.ico{width:34px;height:34px;flex:none;display:grid;place-items:center;background:#0b1430;border-radius:8px}
+.ico svg{width:22px;height:22px}
+</style>
+<header><div class="hw">
+ <div class="top"><h1>Panel de administración</h1><a href="index.html#ver">Ver pantalla de la niña</a></div>
+ <div class="kpi" id="kpi"></div>
+</div></header>
+<nav class="tabs"><div class="hw" id="tabs"></div></nav>
+
+<style>
+.ap{display:grid;gap:10px}
+.ai{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 14px}
+.ai .nm{font-weight:600}
+.ai .acts{display:flex;gap:8px}
+.ai .acts .btn{min-width:104px}
+@media(max-width:560px){.ai{grid-template-columns:auto 1fr}.ai .acts{grid-column:1/-1}.ai .acts .btn{flex:1}}
+.empty{padding:18px;text-align:center;color:var(--mut)}
+.day{display:grid;gap:0}
+.dl{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
+.dl:first-child{border-top:0}
+.bh{font-weight:600;padding:10px 14px;background:light-dark(#eef2ef,#1b2724);border-radius:12px 12px 0 0;display:flex;justify-content:space-between}
+</style>
+<main>
+<section id="v-hoy">
+ <h2 id="hoyt">Hoy</h2>
+ <form class="card" id="fmsg" style="padding:14px 16px;margin-bottom:18px"><label for="msg" style="margin-top:0">Mensaje para ella (lo ve en Reglas)</label><textarea id="msg" maxlength="240" rows="2" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font:16px Inter,sans-serif;resize:vertical"></textarea><div class="row" style="margin-top:10px"><button class="btn pri" type="submit">Enviar</button><button class="btn" type="button" id="msgdel">Borrar mensaje</button><span class="muted" id="msgst"></span></div></form>
+ <div class="gr2">
+  <div class="card pad" id="adapt"></div>
+  <div class="card pad"><h3 style="margin-top:0">Llamadas de atención</h3>
+   <div class="row"><b class="big2" id="avn">0/3</b><span class="muted">Se reinician cada día. Al llegar a 3 en el mismo día se aplica un castigo.</span></div>
+   <form class="row" id="fav" style="margin-top:10px"><input id="avnote" type="text" maxlength="120" placeholder="Motivo (opcional)" style="flex:1;min-width:160px"><button class="btn bad" type="submit">+1 aviso</button><button class="btn" type="button" id="avundo">Quitar último</button></form>
+  </div>
+ </div>
+ <div class="card pad" id="faltaw" style="margin-bottom:18px"></div>
+ <div id="castw"></div>
+ <form class="row" id="fcast" style="margin:-6px 0 18px"><input id="castr" type="text" maxlength="120" placeholder="Motivo de un castigo directo (opcional)" style="flex:1;min-width:180px"><button class="btn bad" type="submit">Agregar castigo</button></form>
+ <div id="inboxw"></div>
+ <h3 style="margin-top:0">Esperando tu aprobación</h3>
+ <div class="ap" id="wait"></div>
+ <div id="pendwrap"></div>
+ <h3>Todas las tareas de hoy</h3>
+ <div class="ap" id="todo"></div>
+</section>
+
+<style>
+table{width:100%;border-collapse:collapse;font-size:15px}
+.mt{display:inline-block;margin-top:4px;font-size:13px;font-weight:600;color:var(--ok);background:light-dark(#e6f4ea,#14301e);padding:2px 8px;border-radius:6px}.mt.out{color:#fff;background:var(--bad)}
+.gr2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-bottom:18px}
+.pad{padding:14px 16px}.big2{font:700 34px/1 'Inter Tight',sans-serif}
+.wk td,.wk th{text-align:center;padding:8px 6px;white-space:nowrap}.wk td:first-child,.wk th:first-child{text-align:start;white-space:normal;min-width:150px}
+.wk .k{font-weight:700}.wk .ok{color:var(--ok)}.wk .x{color:var(--bad)}.wk .z{color:var(--mut)}.wk .w{color:var(--wait)}.wk tfoot td{font-weight:600;background:light-dark(#eef2ef,#1b2724)}
+th,td{text-align:start;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--mut);font-weight:600;background:light-dark(#eef2ef,#1b2724)}
+tr.off td{opacity:.5}
+.tw{display:flex;align-items:center;gap:10px;font-weight:600}
+.sw{position:relative;width:48px;height:28px;border-radius:14px;border:0;background:var(--line);padding:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 2px #0004}
+.sw[aria-checked=true]{background:var(--ok)}.sw[aria-checked=true]::after{left:23px}
+.lnk{border:0;background:none;color:light-dark(#00634f,#8fe0c4);font-weight:600;padding:8px;min-height:44px}
+</style>
+<section id="v-tareas" hidden>
+ <div class="row" style="justify-content:space-between"><h2>Tareas</h2><button class="btn pri" id="newt" type="button">+ Nueva tarea</button></div>
+ <p class="muted">Fija: aparece todos los días. Semanal: solo los días que elijas. Especial: una sola fecha. Pausa una tarea con el interruptor sin borrarla.</p>
+ <div class="card scroll"><table class="stack" id="ttab"><thead><tr><th>Tarea</th><th>Bloque</th><th>Monedas</th><th>Tipo</th><th>Cuándo</th><th>Activa</th><th></th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="v-sem" hidden>
+ <div class="row" style="justify-content:space-between"><h2 id="semt">Semana</h2><div class="row"><button class="btn" id="semp" type="button">‹ Anterior</button><button class="btn" id="semn" type="button">Siguiente ›</button><button class="btn" id="semcsv" type="button">Copiar para Excel</button></div></div>
+ <p class="muted" id="semmsg">✓ aprobada · ✗ no la hizo y perdió monedas · – no la hizo sin perder (adaptación) · ⏳ esperando · vacío: no tocaba ese día.</p>
+ <div class="card scroll"><table class="wk" id="semtab"></table></div>
+</section>
+<section id="v-bit" hidden>
+ <div class="row" style="justify-content:space-between"><h2>Bitácora</h2><button class="btn" id="bitcsv" type="button">Copiar para Excel</button></div>
+ <p class="muted" id="bitmsg" style="margin-top:0">Todo lo que ha ganado y todos los castigos, con fecha y motivo. Ella ve lo mismo en su pantalla de Reglas.</p>
+ <h3>Premios que ha conseguido</h3>
+ <div class="card scroll"><table class="stack" id="bitp"><thead><tr><th>Premio</th><th>Monedas</th><th>Lo pidió</th><th>Aprobado</th><th>Estado</th></tr></thead><tbody></tbody></table></div>
+ <h3>Faltas registradas</h3>
+ <div class="card scroll"><table class="stack" id="bitf"><thead><tr><th>Fecha</th><th>Falta</th><th>Nivel</th><th>Monedas</th><th>Estado</th></tr></thead><tbody></tbody></table></div>
+ <h3>Castigos</h3>
+ <div class="card scroll"><table class="stack" id="bitc"><thead><tr><th>Fecha</th><th>Motivo</th><th>Castigo</th><th>Estado</th></tr></thead><tbody></tbody></table></div>
+</section>
+<section id="v-hist" hidden>
+ <div class="row" style="justify-content:space-between"><h2>Historial</h2>
+  <div class="row"><select id="hrange" class="btn" aria-label="Periodo"><option value="7">Últimos 7 días</option><option value="14">Últimos 14 días</option><option value="30">Últimos 30 días</option></select><button class="btn" id="csv" type="button">Copiar para Excel</button></div></div>
+ <p class="muted" id="csvmsg"></p>
+ <div id="hist"></div>
+</section>
+
+<style>
+.gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.gc{padding:16px}
+.gc h3{margin:0 0 4px}
+.big{font:700 40px/1 'Inter Tight',sans-serif;margin:8px 0 12px}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:64px 1fr 48px;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:18px;border-radius:4px;background:var(--brand)}
+.bar.b i{background:var(--bad)}
+.bar .tr{background:var(--line);border-radius:4px}
+</style>
+<section id="v-graf" hidden>
+ <h2>Gráficas</h2>
+ <div class="gr" id="graf"></div>
+</section>
+
+<style>
+.set{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.set .card{padding:16px}
+.set h3{margin:0 0 12px}
+label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+input[type=text],input[type=time],input[type=password],input[type=date],select.in{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px;min-height:44px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.msg{min-height:22px;color:var(--ok);font-size:14px;margin-top:8px}
+</style>
+<section id="v-prem" hidden>
+ <h2>Premios</h2>
+ <div id="sugw"></div>
+ <h3 style="margin-top:0">Pedidos por aprobar</h3>
+ <div class="ap" id="rq"></div>
+ <h3>Aprobados por entregar</h3>
+ <div class="ap" id="rd"></div>
+ <div class="row" style="justify-content:space-between;margin-top:22px"><h3 style="margin:0">Lista de premios</h3><button class="btn pri" id="newp" type="button">+ Nuevo premio</button></div>
+ <p class="muted">Ella pide el premio; las monedas se descuentan cuando lo apruebas. Pausa un premio para ocultarlo de la tienda.</p>
+ <div class="card scroll"><table class="stack" id="ptab"><thead><tr><th>Premio</th><th>Nivel</th><th>Precio</th><th>Visible</th><th></th></tr></thead><tbody></tbody></table></div>
+ <h3>Historial de canjes</h3>
+ <div class="card scroll"><table class="stack" id="rtab"><thead><tr><th>Fecha</th><th>Premio</th><th>Monedas</th><th>Estado</th></tr></thead><tbody></tbody></table></div>
+</section>
+<section id="v-aj" hidden>
+ <h2>Ajustes</h2>
+ <div class="set">
+  <form class="card" id="fpin"><h3>PIN</h3><label for="p1">PIN nuevo (4 a 6 números)</label><input id="p1" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"><button class="btn pri" style="margin-top:12px" type="submit">Guardar PIN</button><div class="msg" id="pinmsg"></div></form>
+  <form class="card" id="fhor"><h3>Horarios</h3>
+   <div class="two"><div><label for="mk1">Puede marcar desde</label><input id="mk1" type="time"></div><div><label for="mk2">hasta</label><input id="mk2" type="time"></div></div>
+   <div class="two"><div><label for="close">Cierre domingo a jueves</label><input id="close" type="time"></div><div><label for="closeW">Cierre viernes y sábado</label><input id="closeW" type="time"></div></div>
+   <div class="two"><div><label for="m1">Mañana desde</label><input id="m1" type="time"></div><div><label for="m2">hasta</label><input id="m2" type="time"></div></div>
+   <div class="two"><div><label for="t1">Tarde desde</label><input id="t1" type="time"></div><div><label for="t2">hasta</label><input id="t2" type="time"></div></div>
+   <div class="two"><div><label for="n1">Noche desde</label><input id="n1" type="time"></div><div><label for="n2">hasta</label><input id="n2" type="time"></div></div>
+   <button class="btn pri" style="margin-top:12px" type="submit">Guardar horarios</button><div class="msg" id="hormsg"></div></form>
+  <div class="card"><h3>Lista de castigos</h3><p class="muted" style="margin-top:0">Los ve ella en Reglas, con su imagen. Puedes agregar los que quieras.</p><div id="cl"></div>
+   <form id="fcl" style="margin-top:10px"><label for="cln">Castigo nuevo</label><input id="cln" type="text" maxlength="120" required><label for="cli">Imagen</label><select id="cli" class="in"></select><button class="btn pri" type="submit" style="margin-top:12px">Agregar a la lista</button></form></div>
+  <form class="card" id="fad"><h3>Modo adaptación</h3><p class="muted" style="margin-top:0">Día 1 de la adaptación. Cada 3 días sube la meta (3, 4, 5, 6, 8, 10 misiones) y desde el día 19 es modo normal. Días 1 a 3 no pierde monedas.</p>
+   <label for="adst">Empezó el</label><input id="adst" type="date"><div class="row" style="margin-top:12px"><button class="btn pri" type="submit">Guardar fecha</button><button class="btn" id="adoff" type="button">Desactivar adaptación</button></div><div class="msg" id="admsg"></div></form>
+  <div class="card"><h3>Cuenta</h3><p class="muted" style="margin-top:0">Sales de tu cuenta en este dispositivo. Para volver a entrar necesitarás tu correo y contraseña.</p><button class="btn" type="button" onclick="window.claude&&window.claude.signOut&&window.claude.signOut()">Cerrar sesión</button></div>
+  <div class="card"><h3>Este dispositivo</h3>
+   <p class="muted" style="margin-top:0" id="connst"></p>
+   <div class="row"><button class="btn" id="perf" type="button">Cambiar a "Soy la niña"</button><a class="btn" href="demo.html" style="text-decoration:none;display:inline-flex;align-items:center;color:inherit">Ver animaciones (simulación)</a></div>
+   <h3 style="margin-top:22px">Empezar de cero</h3>
+   <p class="muted" style="margin-top:0">Borra monedas, XP, historial y premios entregados. Las tareas vuelven a las de inicio.</p>
+   <div class="row"><button class="btn bad" id="treset" type="button">Reiniciar todos los datos</button></div>
+   <div class="msg" id="toolmsg"></div></div></div>
+ </div>
+</section>
+</main>
+
+<style>
+dialog{border:0;border-radius:14px;padding:0;width:min(560px,94vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#000a}
+dialog form{padding:20px}
+.icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px}
+.icons button{height:48px;border:2px solid transparent;border-radius:10px;background:#0b1430;display:grid;place-items:center;padding:0}
+.icons button svg{width:28px;height:28px}
+.icons button.sel{border-color:#7cc4ff}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-width:84px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:10px;min-height:44px}
+.seg button.sel{background:var(--brand);color:#fff;border-color:var(--brand)}
+.dact{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#14201c;color:#fff;padding:12px 18px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+</style>
+<dialog id="dt"><form id="ft" method="dialog">
+ <h2 id="dtt" style="margin-top:0">Nueva tarea</h2>
+ <label for="tn">Nombre</label><input id="tn" type="text" required maxlength="60">
+ <label>Ícono</label><div class="icons" id="ticons"></div>
+ <label for="tv">Monedas y XP que gana</label><input id="tv" type="text" inputmode="numeric" required>
+ <label class="row" style="gap:8px;cursor:pointer"><input type="checkbox" id="topt" style="width:22px;height:22px;min-height:0"> Opcional (si no la hace, no pierde monedas)</label>
+ <div id="tpvw"><label for="tpv">Monedas que pierde si no la hace</label><input id="tpv" type="text" inputmode="numeric" placeholder="Vacío = la mitad de lo que gana"></div>
+ <label>Bloque</label><div class="seg" id="tblk"></div>
+ <label>Tipo</label><div class="seg" id="ttyp"></div>
+ <div id="tdays"><label>Días</label><div class="seg" id="tdw"></div></div>
+ <div id="tdate"><label for="tdt">Fecha</label><input id="tdt" type="date"></div>
+ <div class="dact"><button class="btn bad" id="tdel" type="button">Borrar</button><span style="flex:1"></span><button class="btn" value="cancel" type="button" id="tcancel">Cancelar</button><button class="btn pri" type="submit">Guardar</button></div>
+</form></dialog>
+<dialog id="dp"><form id="fp" method="dialog">
+ <h2 id="dpt" style="margin-top:0">Nuevo premio</h2>
+ <label for="pn">Nombre</label><input id="pn" type="text" required maxlength="50">
+ <label for="pp">Precio en monedas</label><input id="pp" type="text" inputmode="numeric" required>
+ <label for="ptier">Nivel</label><select id="ptier" class="in"><option value="1">Nivel 1 · Rápidos</option><option value="2">Nivel 2 · Medianos</option><option value="3">Nivel 3 · Grandes</option><option value="4">Nivel 4 · Épicos</option></select>
+ <label>Ícono</label><div class="icons" id="picons"></div>
+ <div class="dact"><button class="btn bad" id="pdel" type="button">Borrar</button><span style="flex:1"></span><button class="btn" type="button" id="pcancel">Cancelar</button><button class="btn pri" type="submit">Guardar</button></div>
+</form></dialog>
+<div id="toast" role="status"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="fb.js"></script>
+<script src="core.js"></script>
+<script>
+{
+const C=window.CORE,$=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S=C.init('admin',()=>{const n0=(S.inbox||[]).length;S=C.load();if((S.inbox||[]).length>n0&&n0)toast('Tienes un mensaje nuevo de ella');render()}),view='hoy';
+const ST={p:'Pendiente',w:'Esperando aprobación',ok:'Aprobada',no:'Rechazada',miss:'No hecha',falta:'Falta',combo:'Día incompleto',racha:'Premio de racha'};
+const fmtD=ds=>C.parse(ds).toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'});
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
+function evMsg(ev){const m=ev.map(e=>e.type==='level'?`¡Subió al nivel ${e.l}: ${e.name}!`:e.type==='phase'?`¡Completó ${e.name}! +50 monedas`:e.type==='bonus'?'¡Día completo! +15 de bonus':'').filter(Boolean);if(m.length)toast(m.join(' · '))}
+
+// --- PIN
+$('pinf').addEventListener('submit',e=>{e.preventDefault();if($('pin').value===S.cfg.pin){try{sessionStorage.setItem('adm-ok','1')}catch(e){}$('lock').remove()}else{$('pinerr').textContent='PIN incorrecto';$('pin').value=''}});
+try{if(sessionStorage.getItem('adm-ok')==='1')$('lock').remove()}catch(e){}
+
+// --- pestañas
+const TABS=[['hoy','Hoy'],['sem','Semana'],['bit','Bitácora'],['tareas','Tareas'],['prem','Premios'],['hist','Historial'],['graf','Gráficas'],['aj','Ajustes']];
+function tabs(){const n=Object.values(S.st).filter(v=>v==='w').length+S.pend.length+(S.inbox||[]).filter(m=>!m.read).length+(S.cast||[]).filter(c=>!c.which).length;
+ const np=S.redeem.filter(r=>r.st==='pedido').length+(S.sug||[]).filter(x=>x.st==='revision').length;
+ $('tabs').innerHTML=TABS.map(([k,t])=>`<button type="button" data-v="${k}" class="${k===view?'on':''}">${t}${k==='hoy'&&n?`<span class="n">${n}</span>`:''}${k==='prem'&&np?`<span class="n">${np}</span>`:''}</button>`).join('')}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;TABS.forEach(([k])=>$('v-'+k).hidden=k!==view);tabs();render()});
+
+function kpi(){if(!S.ready){$('kpi').innerHTML='<div style="grid-column:1/-1"><b style="font-size:18px">'+(S.mode==='local'?'Sin conexión a la nube':'Conectando…')+'</b><span>'+(S.mode==='local'?'Abre la app con tu cuenta de Claude':'Cargando los datos')+'</span></div>';return}
+const L=C.lvl(S.xp),list=C.todayTasks(S),ok=list.filter(t=>S.st[t.id]==='ok').length,w=Object.values(S.st).filter(v=>v==='w').length+S.pend.length;
+ $('kpi').innerHTML=`<div class="${w?'warn':''}"><b>${w}</b><span>por aprobar</span></div><div><b>${ok}/${list.length}</b><span>aprobadas hoy</span></div><div><b>${S.coins}</b><span>monedas</span></div><div><b>${(S.racha||{}).n||0} 🔥</b><span>días de racha${(S.racha||{}).best?' · mejor: '+S.racha.best:''}</span></div><div><b>Nv ${L.l}</b><span>${esc(C.NAMES[L.l-1])}${L.next?` · faltan ${L.next} XP`:''}</span></div>`}
+
+// --- HOY
+function mtime(ts){if(!ts)return '';const d=new Date(ts),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),w=S.cfg.mark||['07:00','21:00'],out=hm<w[0]||hm>=w[1];
+ return `<div class="mt${out?' out':''}">Marcada a las ${d.toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'})}${out?' · fuera de horario':''}</div>`}
+function itm(t,acts){return `<div class="card ai"><span class="ico">${C.icon(t.i)}</span><div><div class="nm">${esc(t.n)}</div><div class="muted">${C.BLK[t.b]} · +${C.val(t)} monedas${t.date&&t.pendDate?` · ${fmtD(t.pendDate)}`:''}</div>${mtime(t.mt)}</div>${acts}</div>`}
+function inbox(){const ib=(S.inbox||[]).slice().reverse();
+ $('inboxw').innerHTML=ib.length?`<h3 style="margin-top:0">Mensajes de ella</h3><div class="ap" style="margin-bottom:18px">${ib.slice(0,10).map(m=>`<div class="card ai" style="${m.read?'':'border-color:var(--wait);box-shadow:inset 4px 0 0 var(--wait)'}"><span class="ico" style="background:var(--brand)"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="#e6f5c8" d="M0 1h8v6H0zm1 1v1h1v1h1v1h2V4h1V3h1V2H6v1H5v1H3V3H2V2z"/></svg></span><div><div class="nm" style="font-weight:500;white-space:pre-wrap">${esc(m.t)}</div><div class="muted">${new Date(m.at).toLocaleString('es-MX',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${m.read?' · Leído':''}</div></div><div class="acts">${m.read?`<button class="btn" data-mdel="${m.id}" type="button">Borrar</button>`:`<button class="btn pri" data-mread="${m.id}" type="button">Marcar leído</button>`}</div></div>`).join('')}</div>`:'';}
+function faltaCard(){const st=S.stage||{},y=(()=>{const d=C.parse(S.day);d.setDate(d.getDate()-1);return C.ymd(d)})();
+ const hoyF=S.faltas.filter(f=>f.date===S.day).slice().reverse();
+ const btn=F=>{const rep=F.lvl<=2&&S.faltas.some(x=>x.fid===F.id&&x.date===y&&x.st!=='anulada'),c=C.FALTA_LVL[rep?F.lvl+1:F.lvl];
+  return `<button type="button" data-fal="${F.id}"><span class="ico">${C.icon(F.i)}</span><span>${esc(F.n)}${rep?'<small>Repetida de ayer: sube de nivel</small>':''}</span><b>${st.pen?'−'+c:'0'}</b></button>`};
+ $('faltaw').innerHTML=`<div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Registrar falta</h3>
+  <label class="row" style="gap:8px;margin:0;cursor:pointer"><input type="checkbox" id="exck" ${S.exento?'checked':''} style="width:22px;height:22px;min-height:0"> Hoy es día justificado</label></div>
+  <p class="muted" style="margin:6px 0 12px">${S.exento?'Día justificado: hoy no se descuentan las misiones que no haga. Las faltas que registres sí cuentan.':!st.pen?'Días 1 a 3 de adaptación: las faltas se anotan pero todavía no descuentan monedas.':'Toca la falta y se descuenta sola. Si repite una falta de Nivel 1 o 2 dos días seguidos, sube de nivel. La experiencia nunca baja.'}</p>
+  <input type="text" id="fnote" maxlength="120" placeholder="Nota (opcional): qué pasó" style="margin-bottom:12px">
+  <div class="fl">${[1,2,3,4].map(l=>`<div class="flv"><h4>Nivel ${l} · −${C.FALTA_LVL[l]} monedas</h4><div class="flb">${C.FALTAS.filter(F=>F.lvl===l).map(btn).join('')}</div></div>`).join('')}</div>
+  ${hoyF.length?`<h4 style="margin:16px 0 6px">Faltas de hoy</h4>${hoyF.map(f=>`<div class="dl" style="grid-template-columns:auto 1fr auto auto;align-items:center"><span class="ico">${C.icon(f.i)}</span><span>${esc(f.n)}<span class="muted">${f.note?' · '+esc(f.note):''} · Nivel ${f.lvlA}${f.why?' · '+esc(f.why):''}</span></span><b style="color:var(--bad)">${f.st==='anulada'?'Anulada':'−'+f.coins}</b>${f.st==='anulada'?'<span></span>':`<button class="lnk" type="button" data-fan="${f.id}">Anular</button>`}</div>`).join('')}`:''}`;}
+function hoy(){
+ faltaCard();
+ adaptCard();castCard();$('avn').textContent=(S.avisos||0)+'/3';
+
+ inbox();
+ $('msgst').textContent=S.msg&&S.msg.t?(S.msg.read?'Ya lo leyó':'Enviado, aún no lo lee'):'Sin mensaje';
+
+ $('hoyt').textContent='Hoy · '+C.parse(S.day).toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
+ const list=C.todayTasks(S),w=list.filter(t=>S.st[t.id]==='w');
+ $('wait').innerHTML=w.length?w.map(t=>itm({...t,mt:S.mt[t.id]},`<div class="acts"><button class="btn ok" data-ok="${t.id}" type="button">Aprobar</button><button class="btn bad" data-no="${t.id}" type="button">Rechazar</button><button class="btn bad" data-tr="${t.id}" type="button" title="Rechaza y registra falta de Nivel 4">Trampa</button></div>`)).join(''):'<div class="card empty">No hay tareas esperando. Cuando ella marque una, aparecerá aquí.</div>';
+ $('pendwrap').innerHTML=S.pend.length?`<h3>De días anteriores (sin revisar)</h3><div class="ap">${S.pend.map((p,i)=>{const t=S.tasks.find(x=>x.id===p.id)||p;return itm({...t,n:p.n,d:p.d,b:p.b,date:1,pendDate:p.date,mt:p.mt},`<div class="acts"><button class="btn ok" data-pok="${i}" type="button">Aprobar</button><button class="btn bad" data-pno="${i}" type="button">Rechazar</button><button class="btn bad" data-ptr="${i}" type="button">Trampa</button></div>`)}).join('')}</div>`:'';
+ $('todo').innerHTML=['m','t','n'].map(b=>{const ts=list.filter(t=>t.b===b);if(!ts.length)return '';const ok=ts.filter(t=>S.st[t.id]==='ok').length;
+  return `<div class="card day"><div class="bh"><span>${C.BLK[b]} · ${S.cfg.blocks[b][0]}–${S.cfg.blocks[b][1]}</span><span class="muted">${ok}/${ts.length}</span></div>${ts.map(t=>{const k=S.st[t.id]||'p',pd=!!S.ped[t.id];return `<div class="dl"><span class="ico">${C.icon(t.i)}</span><span>${esc(t.n)}${t.opt?` <span class="chip opt">${pd?'Pedida hoy':'Opcional'}</span>`:` <span class="muted">−${C.pen(t)}</span>`}</span><span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end">${t.opt?`<button class="pedb${pd?' on':''}" type="button" data-ped="${t.id}">${pd?'✓ Se lo pedí hoy':'Se lo pedí hoy'}</button>`:''}<span class="chip ${k}">${ST[k]}</span></span></div>`}).join('')}</div>`}).join('')||'<div class="card empty">No hay tareas para hoy.</div>';
+}
+$('fmsg').addEventListener('submit',e=>{e.preventDefault();const t=$('msg').value.trim();if(!t)return;S.msg={t,at:Date.now(),read:false};C.save(S);$('msg').value='';toast('Mensaje enviado');render()});
+$('msgdel').addEventListener('click',()=>{S.msg=null;C.save(S);render()});
+$('v-hoy').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.closest('#fmsg'))return;
+ if(b.dataset.mread){const m=S.inbox.find(x=>String(x.id)===b.dataset.mread);if(m)m.read=true;C.save(S);render();return}
+ if(b.dataset.mdel){S.inbox=S.inbox.filter(x=>String(x.id)!==b.dataset.mdel);C.save(S);render();return}
+ if(b.dataset.ok){evMsg(C.approve(S,+b.dataset.ok));toast2('Aprobada')}
+ else if(b.dataset.no){C.reject(S,+b.dataset.no);toast('Rechazada: ella puede volver a hacerla hoy')}
+ else if(b.dataset.pok){evMsg(C.approve(S,null,+b.dataset.pok));toast2('Aprobada')}
+ else if(b.dataset.pno){C.reject(S,null,+b.dataset.pno);S=C.load();toast('Rechazada')}
+ else if(b.dataset.tr){C.reject(S,+b.dataset.tr,null,true);S=C.load();toast('Rechazada por trampa: falta de Nivel 4')}
+ else if(b.dataset.ptr){C.reject(S,null,+b.dataset.ptr,true);S=C.load();toast('Rechazada por trampa: falta de Nivel 4')}
+ render()});
+function toast2(t){if(!$('toast').classList.contains('on'))toast(t)}
+
+// --- TAREAS
+const when=t=>t.type==='fija'?'Todos los días':t.type==='semanal'?(t.days.length?t.days.slice().sort().map(d=>C.DAYS[d]).join(', '):'Sin días'):(t.date?fmtD(t.date):'Sin fecha');
+function tareas(){
+ const order=S.tasks.slice().sort((a,b)=>'mtn'.indexOf(a.b)-'mtn'.indexOf(b.b));
+ $('ttab').tBodies[0].innerHTML=order.map(t=>`<tr class="${t.on?'':'off'}"><td><span class="tw"><span class="ico">${C.icon(t.i)}</span>${esc(t.n)}</span></td><td>${C.BLK[t.b]}</td><td>+${C.val(t)}</td><td>${t.type[0].toUpperCase()+t.type.slice(1)}</td><td>${when(t)}</td><td><button class="sw" role="switch" aria-checked="${t.on}" aria-label="Activa" data-sw="${t.id}" type="button"></button></td><td><button class="lnk" data-ed="${t.id}" type="button">Editar</button></td></tr>`).join('');
+}
+let ed=null;
+const segs={tblk:[['m','Mañana'],['t','Tarde'],['n','Noche']],ttyp:[['fija','Fija'],['semanal','Semanal'],['especial','Especial']]};
+function openT(t){ed=t?{...t,days:[...t.days]}:{id:null,n:'',i:'cama',d:'m',v:10,b:'m',type:'fija',days:[],date:C.today(),on:true};$('tv').value=C.val(ed);$('topt').checked=!!ed.opt;$('tpv').value=ed.pv||'';$('tpvw').hidden=!!ed.opt;
+ $('dtt').textContent=t?'Editar tarea':'Nueva tarea';$('tn').value=ed.n;$('tdel').hidden=!t;$('tdt').value=ed.date||C.today();drawT();$('dt').showModal()}
+function drawT(){
+ $('ticons').innerHTML=Object.keys(C.IC).map(k=>`<button type="button" data-ic="${k}" class="${ed.i===k?'sel':''}" aria-label="${k}">${C.icon(k)}</button>`).join('');
+ const map={tblk:'b',ttyp:'type'};
+ for(const id in segs)$(id).innerHTML=segs[id].map(([v,t])=>`<button type="button" data-k="${map[id]}" data-val="${v}" class="${ed[map[id]]===v?'sel':''}">${t}</button>`).join('');
+ $('tdw').innerHTML=[1,2,3,4,5,6,0].map(d=>`<button type="button" data-dw="${d}" class="${ed.days.includes(d)?'sel':''}">${C.DAYS[d]}</button>`).join('');
+ $('tdays').hidden=ed.type!=='semanal';$('tdate').hidden=ed.type!=='especial';
+}
+$('ft').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ed.n=$('tn').value;
+ if(b.dataset.ic){ed.i=b.dataset.ic;drawT()}else if(b.dataset.k){ed[b.dataset.k]=b.dataset.val;drawT()}
+ else if(b.dataset.dw){const d=+b.dataset.dw;ed.days=ed.days.includes(d)?ed.days.filter(x=>x!==d):[...ed.days,d];drawT()}});
+$('ft').addEventListener('submit',e=>{e.preventDefault();ed.n=$('tn').value.trim();if(!ed.n)return;ed.date=$('tdt').value;
+ const v=parseInt($('tv').value,10);if(!(v>0)){toast('Escribe cuántas monedas vale (mayor a 0)');return}ed.v=v;ed.d=v<=5?'f':v<=12?'m':'d';ed.opt=$('topt').checked;const pv=parseInt($('tpv').value,10);if(pv>0)ed.pv=pv;else delete ed.pv;
+ if(ed.type==='semanal'&&!ed.days.length){toast('Elige al menos un día');return}
+ if(ed.id==null){ed.id=++S.seq;S.tasks.push(ed)}else S.tasks[S.tasks.findIndex(t=>t.id===ed.id)]=ed;
+ C.save(S);$('dt').close();toast('Tarea guardada');render()});
+$('tcancel').addEventListener('click',()=>$('dt').close());
+$('tdel').addEventListener('click',()=>{if(!$('tdel').dataset.sure){$('tdel').dataset.sure=1;$('tdel').textContent='¿Seguro? Toca otra vez';return}
+ S.tasks=S.tasks.filter(t=>t.id!==ed.id);delete S.st[ed.id];C.save(S);$('dt').close();toast('Tarea borrada');render()});
+$('dt').addEventListener('close',()=>{delete $('tdel').dataset.sure;$('tdel').textContent='Borrar'});
+$('newt').addEventListener('click',()=>openT(null));
+$('ttab').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.sw){const t=S.tasks.find(x=>x.id===+b.dataset.sw);t.on=!t.on;C.save(S);render()}
+ else if(b.dataset.ed)openT(S.tasks.find(x=>x.id===+b.dataset.ed))});
+
+// --- HISTORIAL
+function hrows(){const n=+$('hrange').value,from=new Date();from.setDate(from.getDate()-n);const f=C.ymd(from);
+ return S.log.filter(r=>r.date>=f).sort((a,b)=>b.date.localeCompare(a.date)||'mtn'.indexOf(a.b)-'mtn'.indexOf(b.b))}
+function hist(){const rows=hrows();const by={};rows.forEach(r=>(by[r.date]=by[r.date]||[]).push(r));
+ $('hist').innerHTML=Object.keys(by).length?Object.entries(by).map(([d,rs])=>{const ok=rs.filter(r=>r.res==='ok').length,c=rs.reduce((a,r)=>a+r.coins,0);
+  return `<div class="card" style="margin-bottom:14px"><div class="bh"><span>${fmtD(d)}${rs.some(r=>r.ej)?' <span class="muted">(ejemplo)</span>':''}</span><span class="muted">${ok}/${rs.length} aprobadas · ${c>=0?'+':''}${c} monedas</span></div><div class="scroll"><table class="stack"><thead><tr><th>Tarea</th><th>Bloque</th><th>Resultado</th><th>Monedas</th></tr></thead><tbody>${rs.map(r=>`<tr><td>${esc(r.n)}</td><td>${C.BLK[r.b]}</td><td><span class="chip ${r.res}">${ST[r.res]}</span></td><td>${r.coins>0?'+':''}${r.coins}</td></tr>`).join('')}</tbody></table></div></div>`}).join(''):'<div class="card empty">Sin registros en este periodo.</div>'}
+$('hrange').addEventListener('change',hist);
+$('csv').addEventListener('click',async()=>{const rows=hrows();const tsv=['Fecha\tTarea\tBloque\tDificultad\tResultado\tMonedas',...rows.map(r=>[r.date,r.n,C.BLK[r.b],C.DIF[r.d],ST[r.res],r.coins].join('\t'))].join('\n');
+ try{await navigator.clipboard.writeText(tsv);$('csvmsg').textContent='Copiado. Pégalo en Excel o Google Sheets.'}catch(e){$('csvmsg').textContent='No se pudo copiar desde aquí; se podrá exportar cuando la app esté instalada.'}});
+
+// --- GRÁFICAS
+function graf(){
+ const days=[];for(let k=6;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);days.push(C.ymd(d))}
+ const stat=days.map(d=>{const rs=S.log.filter(r=>r.date===d);let tot=rs.length,ok=rs.filter(r=>r.res==='ok').length;
+  if(d===S.day){const list=C.todayTasks(S);tot=list.length;ok=list.filter(t=>S.st[t.id]==='ok').length}
+  return {d,tot,ok,c:rs.reduce((a,r)=>a+r.coins,0),pct:tot?Math.round(ok/tot*100):0}});
+ const past=stat.slice(0,6).filter(s=>s.tot),avg=past.length?Math.round(past.reduce((a,s)=>a+s.pct,0)/past.length):0;
+ const maxC=Math.max(1,...stat.map(s=>Math.abs(s.c)));
+ const fails={m:0,t:0,n:0};S.log.filter(r=>r.res==='miss'&&r.date>=days[0]).forEach(r=>fails[r.b]++);const mf=Math.max(1,...Object.values(fails));
+ const worst=Object.entries(fails).sort((a,b)=>b[1]-a[1])[0];
+ const lab=d=>C.parse(d).toLocaleDateString('es-MX',{weekday:'short'});
+ $('graf').innerHTML=`
+ <div class="card gc"><h3>Cumplimiento semanal</h3><p class="muted">Tareas aprobadas sobre las del día</p><div class="big">${avg}%</div><div class="bars">${stat.map(s=>`<div class="bar"><span>${lab(s.d)}${s.d===S.day?' (hoy)':''}</span><span class="tr"><i style="width:${s.pct}%"></i></span><span>${s.pct}%</span></div>`).join('')}</div></div>
+ <div class="card gc"><h3>Monedas ganadas</h3><p class="muted">Ganadas menos penalizaciones, por día</p><div class="big">${stat.reduce((a,s)=>a+s.c,0)}</div><div class="bars">${stat.map(s=>`<div class="bar${s.c<0?' b':''}"><span>${lab(s.d)}</span><span class="tr"><i style="width:${Math.abs(s.c)/maxC*100}%"></i></span><span>${s.c>0?'+':''}${s.c}</span></div>`).join('')}</div></div>
+ <div class="card gc"><h3>Bloques con más fallas</h3><p class="muted">Tareas no hechas en los últimos 7 días</p><div class="big">${worst[1]?C.BLK[worst[0]]:'Ninguna'}</div><div class="bars">${['m','t','n'].map(b=>`<div class="bar b"><span>${C.BLK[b]}</span><span class="tr"><i style="width:${fails[b]/mf*100}%"></i></span><span>${fails[b]}</span></div>`).join('')}</div></div>`;
+}
+
+// --- AJUSTES
+const CICONS=[['notablet','Sin tablet'],['sopa','Comida'],['hojas','Hojas'],['sudadera','Ropa'],['escoba','Quehacer'],['juego','Juegos'],['pelicula','Pantalla'],['reloj','Tiempo']];
+function aj(){$('cl').innerHTML=S.castList.map(c=>`<div class="dl" style="grid-template-columns:auto 1fr auto;align-items:center"><span class="ico">${C.icon(c.i)}</span><span>${esc(c.n)}</span><button class="lnk" type="button" data-cldel="${c.id}">Quitar</button></div>`).join('')||'<p class="muted">Sin castigos en la lista.</p>';
+ if(!$('cli').options.length)$('cli').innerHTML=CICONS.map(([k,t])=>`<option value="${k}">${t}</option>`).join('');
+$('adst').value=S.adaptStart||'';
+$('connst').textContent=S.mode==='cloud'?(S.ready?'Conectado a la nube: los cambios llegan a la tablet al instante.':'Conectando…'):'Los datos se guardan en este dispositivo.';
+const mk=S.cfg.mark||['07:00','21:00'];$('mk1').value=mk[0];$('mk2').value=mk[1];$('close').value=S.cfg.close;$('closeW').value=S.cfg.closeW||'23:00';[['m','m'],['t','t'],['n','n']].forEach(([b])=>{$(b+'1').value=S.cfg.blocks[b][0];$(b+'2').value=S.cfg.blocks[b][1]})}
+$('fpin').addEventListener('submit',e=>{e.preventDefault();const v=$('p1').value;if(!/^\d{4,6}$/.test(v)){$('pinmsg').style.color='var(--bad)';$('pinmsg').textContent='Usa de 4 a 6 números';return}
+ S.cfg.pin=v;C.save(S);$('p1').value='';$('pinmsg').style.color='';$('pinmsg').textContent='PIN guardado'});
+$('fhor').addEventListener('submit',e=>{e.preventDefault();S.cfg.mark=[$('mk1').value||'07:00',$('mk2').value||'21:00'];S.cfg.close=$('close').value;S.cfg.closeW=$('closeW').value;['m','t','n'].forEach(b=>S.cfg.blocks[b]=[$(b+'1').value,$(b+'2').value]);C.save(S);$('hormsg').textContent='Horarios guardados'});
+$('topt').addEventListener('change',()=>{$('tpvw').hidden=$('topt').checked});
+$('fcl').addEventListener('submit',e=>{e.preventDefault();C.castItem('add',{n:$('cln').value,i:$('cli').value});$('cln').value='';S=C.load();toast('Castigo agregado a la lista');render()});
+$('cl').addEventListener('click',e=>{const b=e.target.closest('[data-cldel]');if(!b)return;C.castItem('del',{id:+b.dataset.cldel});S=C.load();render()});
+$('fad').addEventListener('submit',e=>{e.preventDefault();if(!$('adst').value)return;C.setAdaptStart($('adst').value);S=C.load();$('admsg').textContent='Guardado';render()});
+$('adoff').addEventListener('click',()=>{C.setAdaptStart('');S=C.load();$('admsg').textContent='Adaptación desactivada';render()});
+$('perf').addEventListener('click',()=>{try{localStorage.setItem('perfil','nina');sessionStorage.removeItem('adm-ok')}catch(e){}location.href='index.html'});
+$('treset').addEventListener('click',e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro? Toca otra vez';return}
+ C.resetAdmin();S=C.load();delete b.dataset.sure;b.textContent='Reiniciar todos los datos';$('toolmsg').textContent='Datos reiniciados.';render()});
+
+// --- PREMIOS
+const RST={pedido:['w','Por aprobar'],aprobado:['ok','Aprobado'],entregado:['p','Entregado'],rechazado:['no','Rechazado']};
+function prem(){
+ const sg=(S.sug||[]).filter(x=>x.st==='revision');
+ const tiers=[1,2,3,4].map(t=>`<option value="${t}">${esc(C.TIERS[t])}</option>`).join('');
+ $('sugw').innerHTML=sg.length?`<h3 style="margin-top:0">Premios que ella sugirió</h3><div class="ap" style="margin-bottom:18px">${sg.map(x=>`<form class="card sgf" data-sg="${x.id}" style="padding:14px 16px;box-shadow:inset 4px 0 0 #8a4fd8">
+  <div class="nm">“${esc(x.t)}”</div><div class="muted" style="margin-bottom:8px">Sugerido el ${fmtD(x.date||C.today())}</div>
+  <label>Nombre en la tienda</label><input type="text" name="n" value="${esc(x.t)}" maxlength="120" required>
+  <div class="two"><div><label>Precio en monedas</label><input type="text" name="p" inputmode="numeric" required placeholder="Ej: 500"></div><div><label>Nivel</label><select class="in" name="t">${tiers}</select></div></div>
+  <div class="row" style="margin-top:12px"><button class="btn pri" type="submit">Aprobar y poner en la tienda</button><button class="btn" type="button" data-sgno="${x.id}">No por ahora</button></div></form>`).join('')}</div>`:'';
+ const q=S.redeem.filter(r=>r.st==='pedido'),d=S.redeem.filter(r=>r.st==='aprobado');
+ const it=(r,acts)=>`<div class="card ai"><span class="ico">${C.icon(r.i)}</span><div><div class="nm">${esc(r.n)}</div><div class="muted">${r.price} monedas · pedido el ${fmtD(r.date)}</div></div>${acts}</div>`;
+ $('rq').innerHTML=q.length?q.map(r=>it(r,`<div class="acts"><button class="btn ok" data-ra="${r.id}" type="button"${S.coins<r.price?' disabled title="No le alcanzan las monedas"':''}>Aprobar</button><button class="btn bad" data-rr="${r.id}" type="button">Rechazar</button></div>`)).join(''):'<div class="card empty">No hay pedidos nuevos.</div>';
+ $('rd').innerHTML=d.length?d.map(r=>it(r,`<div class="acts"><button class="btn pri" data-re="${r.id}" type="button">Marcar entregado</button></div>`)).join(''):'<div class="card empty">Nada pendiente de entregar.</div>';
+ $('ptab').tBodies[0].innerHTML=S.prizes.slice().sort((a,b)=>(a.tier||1)-(b.tier||1)||a.price-b.price).map(p=>`<tr class="${p.on?'':'off'}"><td><span class="tw"><span class="ico">${C.icon(p.i)}</span>${esc(p.n)}</span></td><td>${p.tier||1}</td><td>${p.price}</td><td><button class="sw" role="switch" aria-checked="${p.on}" aria-label="Visible" data-psw="${p.id}" type="button"></button></td><td><button class="lnk" data-ped="${p.id}" type="button">Editar</button></td></tr>`).join('');
+ const all=S.redeem.slice().reverse();
+ $('rtab').tBodies[0].innerHTML=all.length?all.map(r=>`<tr><td>${fmtD(r.date)}</td><td>${esc(r.n)}</td><td>${r.price}</td><td><span class="chip ${RST[r.st][0]}">${RST[r.st][1]}</span></td></tr>`).join(''):'<tr><td colspan="4" class="muted">Sin canjes todavía.</td></tr>';
+}
+$('v-prem').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.ra){if(C.redeemSet(S,b.dataset.ra,'aprobado'))toast('Aprobado: se descontaron las monedas');render()}
+ else if(b.dataset.rr){C.redeemSet(S,b.dataset.rr,'rechazado');toast('Pedido rechazado');render()}
+ else if(b.dataset.re){C.redeemSet(S,b.dataset.re,'entregado');toast('Marcado como entregado');render()}
+ else if(b.dataset.psw){const p=S.prizes.find(x=>x.id===+b.dataset.psw);p.on=!p.on;C.save(S);render()}
+ else if(b.dataset.ped)openP(S.prizes.find(x=>x.id===+b.dataset.ped))});
+let pe=null;
+const PICONS=['regalo','tablet','helado','pelicula','pizza','juego','juguete','libro','lapiz','receta','plato','ropa','mochila'];
+function openP(p){pe=p?{...p}:{id:null,n:'',i:'regalo',price:50,on:true};$('dpt').textContent=p?'Editar premio':'Nuevo premio';$('pn').value=pe.n;$('pp').value=pe.price;$('ptier').value=pe.tier||1;$('pdel').hidden=!p;drawP();$('dp').showModal()}
+function drawP(){$('picons').innerHTML=PICONS.map(k=>`<button type="button" data-pic="${k}" class="${pe.i===k?'sel':''}" aria-label="${k}">${C.icon(k)}</button>`).join('')}
+$('picons').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pe.i=b.dataset.pic;drawP()});
+$('fp').addEventListener('submit',e=>{e.preventDefault();const n=$('pn').value.trim(),pr=parseInt($('pp').value,10);if(!n||!(pr>0)){toast('Escribe nombre y un precio mayor a 0');return}
+ pe.n=n;pe.price=pr;pe.tier=+$('ptier').value||1;if(pe.id==null){pe.id=++S.seq;S.prizes.push(pe)}else S.prizes[S.prizes.findIndex(x=>x.id===pe.id)]=pe;C.save(S);$('dp').close();toast('Premio guardado');render()});
+$('pcancel').addEventListener('click',()=>$('dp').close());
+$('pdel').addEventListener('click',()=>{if(!$('pdel').dataset.sure){$('pdel').dataset.sure=1;$('pdel').textContent='¿Seguro? Toca otra vez';return}S.prizes=S.prizes.filter(x=>x.id!==pe.id);C.save(S);$('dp').close();toast('Premio borrado');render()});
+$('dp').addEventListener('close',()=>{delete $('pdel').dataset.sure;$('pdel').textContent='Borrar'});
+$('newp').addEventListener('click',()=>openP(null));
+
+// --- adaptación, avisos y castigos (en Hoy)
+function adaptCard(){const st=S.stage||{},el=$('adapt');
+ if(!S.adaptStart){el.innerHTML='<h3 style="margin-top:0">Modo adaptación</h3><p class="muted">Desactivado: pierde monedas por cada misión que no haga.</p><button class="btn pri" id="adon" type="button">Empezar adaptación hoy</button>';return}
+ const tot=C.todayTasks(S).length,ok=C.todayTasks(S).filter(t=>S.st[t.id]==='ok').length;
+ el.innerHTML=st.adapt?`<h3 style="margin-top:0">Modo adaptación · día ${st.n}</h3><div class="row"><b class="big2">${ok}/${Math.min(st.meta,tot)}</b><span class="muted">meta de hoy: ${st.meta} misiones. ${st.pen?'Si no llega, pierde monedas por las que le falten.':'Días 1 a 3: no pierde monedas.'} La meta sube el día ${st.to+1}.</span></div>`
+  :`<h3 style="margin-top:0">Modo normal</h3><p class="muted">Terminó la adaptación (empezó el ${fmtD(S.adaptStart)}). Pierde la mitad del valor de cada misión que no haga.</p>`;}
+function castCard(){const pend=S.cast.filter(c=>!c.which),done=S.cast.filter(c=>c.which).slice(-5).reverse();
+ const opts=S.castList.map((c,i)=>`<option value="${i}">${esc(c.n)}</option>`).join('');
+ $('castw').innerHTML=(pend.length?`<h3 style="margin-top:0">Castigo por aplicar</h3>${pend.some(c=>c.extra)?'<p class="muted" style="margin-top:-6px">Lleva más de 3 castigos esta semana: se generó un castigo extra.</p>':''}<div class="ap" style="margin-bottom:18px">${pend.map(c=>`<div class="card ai" style="border-color:var(--bad);box-shadow:inset 4px 0 0 var(--bad)"><span class="ico" style="background:var(--bad)">!</span><div><div class="nm">${esc(c.reason)}</div><div class="muted">${fmtD(c.date)}</div><select class="in" data-cs="${c.id}" style="margin-top:8px">${opts}</select></div><div class="acts"><button class="btn pri" data-cap="${c.id}" type="button">Aplicar</button><button class="btn" data-cdel="${c.id}" type="button">Perdonar</button></div></div>`).join('')}</div>`:'')
+  +(done.length?`<details style="margin-bottom:18px"><summary class="muted">Castigos aplicados recientes</summary><div class="card" style="margin-top:8px">${done.map(c=>`<div class="dl" style="grid-template-columns:1fr auto"><span>${esc(c.which)} <span class="muted">· ${esc(c.reason)}</span></span><span class="muted">${fmtD(c.date)}</span></div>`).join('')}</div></details>`:'');}
+$('v-hoy').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='adon'){C.setAdaptStart(C.today());S=C.load();render()}
+ else if(b.id==='avundo'){C.quitarAviso();S=C.load();render()}
+ else if(b.dataset.cap){const i=+document.querySelector(`[data-cs="${b.dataset.cap}"]`).value;C.setCast(+b.dataset.cap,(S.castList[i]||{}).n||'Castigo');S=C.load();toast('Castigo aplicado: ella lo verá en Reglas');render()}
+ else if(b.dataset.cdel){C.delCast(+b.dataset.cdel);S=C.load();render()}});
+$('faltaw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.fal){const r=C.addFalta(b.dataset.fal,$('fnote').value.trim());$('fnote').value='';S=C.load();toast(r&&r.coins?`Falta registrada: −${r.coins} monedas`:'Falta anotada (sin descuento)');render()}
+ else if(b.dataset.fan){C.anularFalta(+b.dataset.fan);S=C.load();toast('Falta anulada: se devolvieron las monedas');render()}});
+$('faltaw').addEventListener('change',e=>{if(e.target.id==='exck'){C.setExento(e.target.checked);S=C.load();render()}});
+$('todo').addEventListener('click',e=>{const b=e.target.closest('[data-ped]');if(!b)return;const id=+b.dataset.ped;C.setPedido(id,!S.ped[id]);S=C.load();render()});
+$('fcast').addEventListener('submit',e=>{e.preventDefault();C.addCastNow($('castr').value.trim()||'Castigo directo');$('castr').value='';S=C.load();toast('Castigo agregado: elige cuál aplicar');render()});
+$('fav').addEventListener('submit',e=>{e.preventDefault();const c=C.addAviso($('avnote').value);$('avnote').value='';S=C.load();toast(c==='lleno'?'Ya tiene 3 llamadas hoy; mañana empieza de cero':c?'Tercer aviso del día: elige el castigo':'Aviso registrado');render()});
+// --- tabla semanal (lunes a domingo)
+let wkOff=0;
+function weekDays(){const t=C.parse(C.today()),wd=(t.getDay()+6)%7,m=new Date(t);m.setDate(t.getDate()-wd+wkOff*7);return [...Array(7)].map((_,i)=>{const d=new Date(m);d.setDate(m.getDate()+i);return C.ymd(d)})}
+function semData(){const days=weekDays(),ids=new Map();
+ S.tasks.forEach(t=>ids.set(t.id,t.n));S.log.forEach(r=>{if(days.includes(r.date)&&r.res!=='falta'&&r.res!=='combo'&&r.res!=='racha'&&!ids.has(r.id))ids.set(r.id,r.n)});
+ const rows=[...ids].map(([id,n])=>({n,c:days.map(ds=>{const rs=S.log.filter(r=>r.date===ds&&r.id===id);
+  if(rs.some(r=>r.res==='ok'))return['✓','ok'];if(rs.some(r=>r.res==='miss'&&r.coins<0))return['✗','x'];if(rs.some(r=>r.res==='miss'))return['–','z'];
+  if(ds===S.day&&S.st[id])return S.st[id]==='w'?['⏳','w']:S.st[id]==='no'?['↺','x']:['',''];
+  if(S.pend.some(p=>p.date===ds&&p.id===id))return['⏳','w'];return['','']})})).filter(r=>r.c.some(c=>c[0]));
+ const sum=f=>days.map(ds=>S.log.filter(r=>r.date===ds).reduce((a,r)=>a+f(r),0));
+ return{days,rows,won:sum(r=>r.coins>0?r.coins:0),lost:sum(r=>r.coins<0?-r.coins:0),
+  av:days.map(ds=>S.avisoLog.filter(a=>a.date===ds).length),fal:days.map(ds=>S.faltas.filter(f=>f.date===ds&&f.st!=='anulada').length),can:days.map(ds=>S.redeem.filter(r=>r.at===ds&&(r.st==='aprobado'||r.st==='entregado')).length)}}
+function sem(){const D=semData(),lab=ds=>C.parse(ds).toLocaleDateString('es-MX',{weekday:'short',day:'numeric'});
+ $('semt').textContent='Semana del '+C.parse(D.days[0]).toLocaleDateString('es-MX',{day:'numeric',month:'short'})+' al '+C.parse(D.days[6]).toLocaleDateString('es-MX',{day:'numeric',month:'short'});
+ const tr=(n,a,cls)=>`<tr><td>${n}</td>${a.map(v=>`<td class="${cls||''}">${v}</td>`).join('')}<td class="k">${a.reduce((x,y)=>x+(+y||0),0)}</td></tr>`;
+ $('semtab').innerHTML=`<thead><tr><th>Misión</th>${D.days.map(d=>`<th>${lab(d)}</th>`).join('')}<th>Total</th></tr></thead><tbody>${D.rows.map(r=>`<tr><td>${esc(r.n)}</td>${r.c.map(c=>`<td class="${c[1]}">${c[0]}</td>`).join('')}<td class="k">${r.c.filter(c=>c[1]==='ok').length}</td></tr>`).join('')||'<tr><td colspan="9" class="muted">Sin registros esta semana.</td></tr>'}</tbody>
+ <tfoot>${tr('Monedas ganadas',D.won)}${tr('Monedas perdidas',D.lost)}${tr('Faltas registradas',D.fal)}${tr('Llamadas de atención',D.av)}${tr('Canjes aprobados',D.can)}</tfoot>`;}
+$('semp').addEventListener('click',()=>{wkOff--;sem()});$('semn').addEventListener('click',()=>{wkOff++;sem()});
+$('semcsv').addEventListener('click',async()=>{const D=semData();const L=[['Misión',...D.days,'Total'].join('\t'),...D.rows.map(r=>[r.n,...r.c.map(c=>c[0]),r.c.filter(c=>c[1]==='ok').length].join('\t')),
+ ['Monedas ganadas',...D.won].join('\t'),['Monedas perdidas',...D.lost].join('\t'),['Faltas registradas',...D.fal].join('\t'),['Llamadas de atención',...D.av].join('\t'),['Canjes aprobados',...D.can].join('\t')];
+ try{await navigator.clipboard.writeText(L.join('\n'));$('semmsg').textContent='Copiado. Pégalo en Excel o Google Sheets.'}catch(e){$('semmsg').textContent='No se pudo copiar desde aquí.'}});
+$('sugw').addEventListener('submit',e=>{const fm=e.target.closest('.sgf');if(!fm)return;e.preventDefault();
+ const n=fm.elements.n.value.trim(),p=parseInt(fm.elements.p.value,10),t=+fm.elements.t.value;
+ if(!n||!(p>0)){toast('Escribe el nombre y un precio mayor a 0');return}
+ const tier=t,i=p>=3000?'juego':p>=900?'regalo':p>=250?'estrella':'regalo';
+ if(C.sugSet(fm.dataset.sg,'aprobado',{n,price:p,tier,i})){S=C.load();toast('Listo: ya aparece en su tienda');render()}});
+$('sugw').addEventListener('click',e=>{const b=e.target.closest('[data-sgno]');if(!b)return;C.sugSet(b.dataset.sgno,'no',{});S=C.load();toast('Le aparecerá como "no por ahora"');render()});
+function bitData(){const P=S.redeem.filter(r=>r.st==='aprobado'||r.st==='entregado').slice().reverse();
+ const K=(S.cast||[]).slice().reverse();return{P,K}}
+const castSt=c=>c.forgiven?'Perdonado':c.which?'Aplicado':'Pendiente';
+function bit(){const {P,K}=bitData();
+ $('bitp').tBodies[0].innerHTML=P.map(r=>`<tr><td><span class="tw"><span class="ico">${C.icon(r.i)}</span>${esc(r.n)}</span></td><td>${r.price}</td><td>${fmtD(r.date)}</td><td>${r.at?fmtD(r.at):''}</td><td>${r.st==='entregado'?'Entregado':'Por entregar'}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">Todavía no ha conseguido premios.</td></tr>';
+ $('bitf').tBodies[0].innerHTML=S.faltas.slice().reverse().map(f=>`<tr><td>${fmtD(f.date)} · ${new Date(f.at).toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'})}</td><td>${esc(f.n)}${f.note?' <span class="muted">· '+esc(f.note)+'</span>':''}</td><td>${f.lvlA}${f.lvlA>f.lvl?' (repetida)':''}</td><td>${f.coins?'−'+f.coins:'0'}</td><td>${f.st==='anulada'?'Anulada':'Aplicada'}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">Sin faltas.</td></tr>';
+ $('bitc').tBodies[0].innerHTML=K.map(c=>`<tr><td>${fmtD(c.date)}</td><td>${esc(c.reason)}</td><td>${c.forgiven?'—':esc(c.which||'Por elegir')}</td><td>${castSt(c)}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">Sin castigos.</td></tr>'}
+$('bitcsv').addEventListener('click',async()=>{const {P,K}=bitData();const L=['PREMIOS','Premio\tMonedas\tLo pidió\tAprobado\tEstado',...P.map(r=>[r.n,r.price,r.date,r.at||'',r.st==='entregado'?'Entregado':'Por entregar'].join('\t')),'','FALTAS','Fecha\tFalta\tNivel\tMonedas\tEstado',...S.faltas.map(f=>[f.date,f.n,f.lvlA,f.coins?-f.coins:0,f.st==='anulada'?'Anulada':'Aplicada'].join('\t')),'','CASTIGOS','Fecha\tMotivo\tCastigo\tEstado',...K.map(c=>[c.date,c.reason,c.forgiven?'':c.which,castSt(c)].join('\t'))];
+ try{await navigator.clipboard.writeText(L.join('\n'));$('bitmsg').textContent='Copiado. Pégalo en Excel o Google Sheets.'}catch(e){$('bitmsg').textContent='No se pudo copiar desde aquí.'}});
+function render(){kpi();tabs();({hoy,sem,bit,tareas,prem,hist,graf,aj})[view]()}
+// se actualiza solo cuando la niña marca algo (otra pestaña del mismo navegador)
+
+render();
+}
+</script>
+</body>
+</html>

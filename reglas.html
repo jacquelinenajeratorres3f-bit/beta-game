@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reglas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f2f5ff;--gold:#ffd23f;--ok:#57d94a;--bad:#ff5a5a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.45 Silkscreen,system-ui,sans-serif;overflow-x:clip;background:#07103a}
+.bg{position:fixed;inset:0;z-index:-1;background:var(--bg) center bottom/cover no-repeat}
+.bg::after{content:"";position:absolute;inset:0;background:#050b2899}
+main{max-width:680px;margin:0 auto;padding:14px 14px 150px;display:grid;gap:30px}
+.hero{text-align:center;padding:18px 12px 0}
+.hero h1{font:20px/1.4 'Press Start 2P',monospace;margin:0;color:var(--gold);text-shadow:3px 3px 0 #000,-1px -1px 0 #000}
+.hero p{margin:8px 0 0;font-size:15px;text-shadow:2px 2px 0 #000}
+.pn{border:4px solid #000;padding:14px 14px 16px;position:relative}
+.pn h2{font:12px/1.5 'Press Start 2P',monospace;margin:-30px auto 12px;width:max-content;max-width:100%;padding:8px 12px;border:3px solid #000;color:#000;text-align:center}
+.pn svg{shape-rendering:crispEdges}
+.c-blue{background:linear-gradient(#123a8f,#0b2260);box-shadow:inset 0 0 0 3px #5f9bff}.c-blue h2{background:#7fb2ff}
+.c-purple{background:linear-gradient(#4a1d8f,#2a0f5c);box-shadow:inset 0 0 0 3px #b07cff}.c-purple h2{background:#c9a4ff}
+.c-green{background:linear-gradient(#11612a,#0a3a19);box-shadow:inset 0 0 0 3px #57d94a}.c-green h2{background:#7dff6a}
+.c-yellow{background:linear-gradient(#7a5a00,#4a3600);box-shadow:inset 0 0 0 3px #ffd23f}.c-yellow h2{background:#ffd23f}
+.c-orange{background:linear-gradient(#8f4a0b,#5c2c05);box-shadow:inset 0 0 0 3px #ff9a3d}.c-orange h2{background:#ffb066}
+.c-pink{background:linear-gradient(#8f1a6a,#5c0a44);box-shadow:inset 0 0 0 3px #ff7ad9}.c-pink h2{background:#ffa6e8}
+.ml{display:grid;gap:6px}.ml div{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;background:#0008;border:3px solid #000;padding:6px 10px;font-size:15px}.ml svg{width:36px;height:36px}.ml b{font:11px 'Press Start 2P',monospace;color:#ff9a9a;white-space:nowrap}.ml .z{color:#7dff6a}
+.lvh{font:10px/1.6 'Press Start 2P',monospace;margin:14px 0 6px;color:#ffd6f4}
+.c-teal{background:linear-gradient(#0b6a6a,#063f40);box-shadow:inset 0 0 0 3px #3fe0d0}.c-teal h2{background:#7ff3e6}
+.btabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.btabs button{font:10px/1.4 'Press Start 2P',monospace;padding:12px 6px;color:#cff;background:#000a;border:3px solid #000;cursor:pointer}.btabs button[aria-pressed=true]{background:#7ff3e6;color:#000}
+.log{display:grid;gap:8px}.log div{display:grid;grid-template-columns:48px 1fr;gap:10px;align-items:center;background:#0008;border:3px solid #000;padding:8px 10px}.log svg{width:44px;height:44px}.log small{display:block;color:#bfe9e4}.log .pz{color:#ffd23f}.log .cs{color:#ff9a9a}.log .fg{color:#7dff6a}
+.c-red{background:linear-gradient(#8f1228,#5c0a19);box-shadow:inset 0 0 0 3px #ff5a5a}.c-red h2{background:#ff8a8a}
+.stage{position:relative;aspect-ratio:16/9;max-height:380px;width:100%;overflow:hidden;border:3px solid #000;background:#1b2a6b url(reglas/cuarto.webp) center/cover no-repeat;margin-bottom:10px}
+
+#fede{position:absolute;bottom:5%;left:0;height:124px;width:auto;image-rendering:pixelated;filter:drop-shadow(3px 3px 0 #0006);will-change:transform}
+.bubble{background:#fff;color:#111;border:3px solid #000;padding:10px 12px;font-size:15px;margin-bottom:10px}
+.bubble b{font-family:'Press Start 2P',monospace;font-size:9px;display:block;color:#2a64d8;margin-bottom:4px}
+form.send{display:flex;gap:8px}
+form.send input{flex:1;padding:12px;font:15px Silkscreen,system-ui,sans-serif;color:#111;background:#fff;border:3px solid #000;min-height:50px}
+form.send button{font:10px 'Press Start 2P',monospace;padding:0 14px;color:#000;background:var(--gold);border:3px solid #000;min-height:50px;cursor:pointer}
+.sent{margin-top:10px;font-size:13px;color:#cfe0ff}.sent div{padding:4px 0;border-top:1px dashed #5f9bff88}
+.new{display:inline-block;font:8px 'Press Start 2P',monospace;color:#000;background:var(--gold);padding:3px 5px;margin-inline-start:6px;vertical-align:middle;border:2px solid #000;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.4}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{background:#0008;border:3px solid #000;padding:12px 10px;display:grid;justify-items:center;align-content:start;text-align:center;gap:8px;font-size:15px;line-height:1.3;position:relative}
+.tile svg{width:52px;height:52px}
+.tile b{font:10px/1.5 'Press Start 2P',monospace;color:var(--gold)}
+.steps{display:grid;gap:10px}
+.step{display:grid;grid-template-columns:44px 48px 1fr;align-items:center;gap:10px;background:#0007;border:3px solid #000;padding:10px}
+.step .n{font:16px 'Press Start 2P',monospace;color:#000;background:#7dff6a;border:3px solid #000;width:44px;height:44px;display:grid;place-items:center}
+.step svg{width:48px;height:48px}
+.big{font:12px/1.6 'Press Start 2P',monospace;color:#fff;text-shadow:2px 2px 0 #000}
+.clock{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.clock .tile b{font-size:13px;color:#fff}.clock .tile span{color:#e6d4ff}
+.clock .hl{background:#ffd23f;color:#000}.clock .hl b{color:#000}.clock .hl span{color:#3a2a00}
+.hearts{display:flex;justify-content:center;gap:14px;margin:4px 0 12px}
+.hearts svg{width:56px;height:56px}
+.note{background:#0007;border:3px dashed #ffffff88;padding:10px 12px;font-size:14px;margin:12px 0 0}
+.why{display:grid;gap:8px;margin-bottom:16px}
+.why div{background:#000a;border:3px solid #000;padding:8px 10px;font-size:14px;display:flex;gap:10px;align-items:center}
+.why svg{width:32px;height:32px;flex:none}
+.cast .tile{background:#fff1}
+.cast .tile.on{background:#ffd23f;color:#000}.cast .tile.on b{color:#7a0010}
+.tag{position:absolute;top:-10px;right:-6px;font:8px 'Press Start 2P',monospace;background:#fff;color:#000;border:2px solid #000;padding:3px 5px}
+.applied{display:grid;gap:8px;margin-bottom:16px}.applied:empty{display:none}
+.applied div{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:center;background:#ffd23f;color:#000;border:3px solid #000;padding:8px 10px}
+.applied svg{width:48px;height:48px}.applied small{display:block;color:#5a3a00}
+nav.bar{position:fixed;inset-inline:0;bottom:0;z-index:6;background:#050b28f2;border-top:4px solid #000;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+.nb{max-width:680px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.nb a{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;min-height:56px;font:9px 'Press Start 2P',monospace;color:#cfe0ff;text-decoration:none;background:#0b1430;border:3px solid #000;box-shadow:inset 0 0 0 2px #2b3d7a}
+.nb .on{box-shadow:inset 0 0 0 2px var(--gold);color:var(--gold)}
+.nb svg{width:22px;height:22px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#020a24">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<div class="bg" id="bg"></div>
+<main>
+ <div class="hero"><h1>Reglas del juego</h1><p>Léelas bien: así ganas más monedas y evitas castigos.</p><p><a href="index.html?bienvenida=1" style="display:inline-block;margin-top:6px;font:9px 'Press Start 2P',monospace;color:#000;background:#ffd23f;border:3px solid #000;padding:10px 12px;text-decoration:none">Ver la bienvenida otra vez</a></p></div>
+
+ <section class="pn c-blue">
+  <h2>Mensajes</h2>
+  <div class="stage" id="stage"><img id="fede" src="fede2/hablando.webp" alt=""></div>
+  <div class="bubble" id="from"><b>Fede dice:</b>¿Necesitas algo? Escríbele aquí a tu hermana.</div>
+  <form class="send" id="fs"><input id="mt" type="text" maxlength="300" placeholder="Escribe tu mensaje…" aria-label="Mensaje" autocomplete="off"><button type="submit">Enviar</button></form>
+  <div class="sent" id="sent"></div>
+ </section>
+
+ <section class="pn c-purple"><h2>Tu horario</h2><div class="clock" id="hor"></div></section>
+
+ <section class="pn c-green"><h2>¿Cómo gano monedas?</h2><div class="steps" id="steps"></div><p class="note" id="adapt" hidden></p></section>
+
+ <section class="pn c-pink">
+  <h2>¿Cómo pierdo monedas?</h2>
+  <p class="note" style="margin-top:0" id="pstart"></p>
+  <p class="lvh">Misiones obligatorias</p><div class="ml" id="pmust"></div>
+  <p class="lvh">Misiones opcionales</p><div class="ml" id="popt"></div>
+  <p style="font-size:14px;margin:8px 0 0">Si no las haces no pierdes nada. Solo cuentan si tu hermana te las pide ese día: en Tareas te aparece "Te la pidieron hoy".</p>
+  <p class="lvh">Día incompleto</p><div class="ml" id="pcombo"></div>
+  <p class="lvh">Faltas</p><div id="pfal"></div>
+  <p class="note">Si repites la misma falta de Nivel 1 o 2 dos días seguidos, cuesta como del nivel siguiente. Si un día estás enferma o salen de casa, tu hermana puede marcarlo como día justificado y ese día no pierdes por las misiones.</p>
+ </section>
+
+ <section class="pn c-yellow"><h2>Reglas de la casa</h2><div class="tiles" id="casa"></div></section>
+
+ <section class="pn c-orange">
+  <h2>Llamadas de atención</h2>
+  <div class="hearts" id="hearts"></div>
+  <p class="big" style="text-align:center;margin:0">3 llamadas en un día = 1 castigo</p><p style="text-align:center;margin:6px 0 0">Cada día empiezas de cero.</p>
+  <div id="avlog"></div>
+ </section>
+
+ <section class="pn c-teal">
+  <h2>Mi bitácora</h2>
+  <div class="btabs" style="grid-template-columns:1fr 1fr 1fr"><button type="button" data-b="p" aria-pressed="true">Premios que gané</button><button type="button" data-b="f" aria-pressed="false">Mis faltas</button><button type="button" data-b="c" aria-pressed="false">Mis castigos</button></div>
+  <div class="log" id="blog"></div>
+ </section>
+
+ <section class="pn c-red">
+  <h2>Castigos</h2>
+  <div class="applied" id="applied"></div>
+  <p class="big" style="margin:0 0 8px">¿Cuándo hay castigo?</p>
+  <div class="why" id="why"></div>
+  <p class="big" style="margin:0 0 10px">Algunos castigos:</p>
+  <div class="tiles cast" id="castpos"></div>
+  <p class="note">Puede haber otros castigos además de estos. Tu hermana decide cuál se aplica.</p>
+ </section>
+</main>
+
+<nav class="bar"><div class="nb">
+ <a href="index.html"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="currentColor" d="M1 0h6v8H1zm1 1v6h4V1zm1 1h2v1H3zm0 2h2v1H3z"/></svg>Tareas</a>
+ <a href="progreso.html"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="currentColor" d="M1 1h6v1H6v2H5v1H3V4H2V2H1zm2 4h2v1h1v1H2V6h1z"/></svg>Progreso</a>
+ <a href="tienda.html"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="currentColor" d="M2 0h4v1h1v1h1v1H0V2h1V1h1zM1 3h6v5H1zm2 1v2h2V4z"/></svg>Tienda</a>
+ <a class="on" href="reglas.html"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="currentColor" d="M1 0h5v1h1v7H1zm1 2v1h4V2zm0 2v1h4V4zm0 2v1h3V6z"/></svg>Reglas</a>
+</div></nav>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="fb.js"></script>
+<script src="core.js"></script>
+<script>
+{
+const C=window.CORE,$=id=>document.getElementById(id),I=C.icon;
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtD=ds=>C.parse(ds).toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'short'});
+const f12=t=>{if(!t)return'';let[h,m]=t.split(':').map(Number);return (h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(h>=12?' PM':' AM')};
+const HEART=on=>`<svg viewBox="0 0 8 8"><path fill="#000" d="M1 0h2v1h2V0h2v1h1v3H7v1H6v1H5v1H3V6H2V5H1V4H0V1h1z"/><path fill="${on?'#ff3b3b':'#5a3a2a'}" d="M1 1h2v1h2V1h2v3H6v1H5v1H3V5H2V4H1z"/>${on?'<path fill="#fff" d="M2 2h1v1H2z"/>':''}</svg>`;
+let S=C.init('kid',()=>reload()),seen0=null,msgNew=null;
+const CASA=[['boca','Sin groserías','Nada de groserías, malas palabras ni burlas.'],['fantasma','Sin miedo de noche','Nada de videos o juegos de terror en la noche.'],['panuelo','Tápate','Cúbrete al estornudar, toser o eructar.'],['frio','Si hace frío','Nada de calcetas delgadas ni cosas frías.'],['notablet','Tablet a las 3 PM','Se bloquea a las 3. Se desbloquea cuando mandes por WhatsApp la foto de tu pausa activa y tus misiones de la mañana.']];
+function render(){
+ $('bg').style.setProperty('--bg',`url(${(C.BGS[S.bg]||C.BGS[0]).img})`);
+ if(seen0===null&&C.isReady()){seen0=S.seenNoticeAt||0;msgNew=!!(S.msg&&!S.msg.read)}
+ if(S.msg&&S.msg.t)$('from').innerHTML='<b>Tu hermana dice:</b>'+esc(S.msg.t)+((msgNew||!S.msg.read)?'<span class="new">NUEVO</span>':'');
+ const mine=(S.inbox||[]).slice(-3).reverse();
+ $('sent').innerHTML=mine.length?'Tus últimos mensajes:'+mine.map(m=>`<div>${esc(m.t)} ${m.read?'· <span style="color:#7dff6a">visto</span>':''}</div>`).join(''):'';
+ const W=C.markWin(S),cw=S.cfg.closeW||'23:00';
+ $('hor').innerHTML=[
+  ['reloj',f12(W.from)+' a '+f12(W.to),'Puedes marcar tus misiones. Después ya no se puede.',1],
+  ['estrella','10 AM','A más tardar te despiertas. El desayuno dura máximo 1 hora.'],
+  ['tablet','9 PM','Domingo a jueves: tablet fuera. A dormir a las '+f12(S.cfg.close)+'.'],
+  ['tablet','10:30 PM','Viernes y sábado: tablet fuera. A dormir a las '+f12(cw)+'.']
+ ].map(([i,t,d,hl])=>`<div class="tile${hl?' hl':''}">${I(i)}<b>${t}</b><span>${esc(d)}</span></div>`).join('');
+ $('steps').innerHTML=[['cama','Haz tu misión.'],['estrella','Tócala en Tareas para marcarla.'],['agua','Tu hermana la revisa y te da monedas y XP.'],['regalo','Junta monedas y cámbialas en la Tienda.']]
+  .map(([i,t],k)=>`<div class="step"><span class="n">${k+1}</span>${I(i)}<span>${t}</span></div>`).join('')
+  +`<div class="step"><span class="n" style="background:#ffb066">${I('fuego').replace('<svg','<svg style="width:30px;height:30px"')}</span>${I('fuego')}<span>Racha: cumple tu meta varios días seguidos. A los 3 días +15, a los 7 +40, a los 14 +80, a los 21 +100 y a los 30 +150 monedas.</span></div>`
+  +`<div class="step"><span class="n" style="background:#ff8a8a">!</span>${I('reloj')}<span>Si no haces una misión obligatoria, al final del día pierdes monedas. La experiencia nunca baja.</span></div>`;
+ const st=S.stage||{};$('adapt').hidden=!st.adapt;
+ if(st.adapt)$('adapt').textContent=`Vas empezando (día ${st.n}): tu meta de hoy es ${st.meta} misiones. Cada 3 días la meta sube un poquito. `+(st.pen?'Si no llegas a la meta, pierdes monedas.':'Estos primeros días no pierdes monedas.');
+ $('casa').innerHTML=CASA.map(([i,t,d])=>`<div class="tile">${I(i)}<b>${t}</b><span>${d}</span></div>`).join('');
+ const n=S.avisos||0;$('hearts').innerHTML=[0,1,2].map(i=>HEART(i>=n)).join('');
+ const recent=n?(S.avisoLog||[]).filter(a=>a.date===S.day).slice(-n).reverse().filter(a=>a.note):[];
+ $('avlog').innerHTML=(n?`<p style="text-align:center;margin:10px 0 6px">Hoy llevas ${n} de 3. ${n===2?'¡Cuidado, una más y hay castigo!':n>=3?'Hoy ya hubo castigo. Mañana empiezas de cero.':''}</p>`:'<p style="text-align:center;margin:10px 0 0">¡Vas perfecto! Hoy no tienes llamadas de atención.</p>')
+  +recent.map(a=>`<div class="note" style="margin-top:6px">${esc(a.note)}</div>`).join('');
+ const list=S.castList||[],byName=nm=>list.find(c=>c.n===nm);
+ const cs=(S.cast||[]).filter(c=>c.which).slice(-4).reverse(),pend=(S.cast||[]).filter(c=>!c.which);
+ $('applied').innerHTML=pend.map(c=>`<div>${I('reloj')}<span><b>Viene un castigo</b><small>${esc(c.reason)}</small></span></div>`).join('')
+  +cs.map(c=>{if(c.forgiven)return `<div>${I('estrella')}<span><b>Te perdonaron un castigo</b><small>${esc(c.reason)}</small></span></div>`;const it=byName(c.which);return `<div>${I(it?it.i:'hojas')}<span><b>${esc(c.which)}</b>${seen0!==null&&(c.appliedAt||c.at)>seen0?'<span class="new">NUEVO</span>':''}<small>${esc(c.reason)} · ${fmtD(c.date)}</small></span></div>`}).join('');
+ $('why').innerHTML=[['boca','Juntas 3 llamadas de atención en un mismo día.'],['regalo','Tus monedas llegan a 0 o menos.'],['estrella','Te ponen más de 3 castigos en una semana: te toca uno extra.']]
+  .map(([i,t])=>`<div>${I(i)}<span>${t}</span></div>`).join('');
+ const active=new Set(cs.filter(c=>!c.forgiven&&Date.now()-(c.appliedAt||c.at)<7*864e5).map(c=>c.which));
+ $('castpos').innerHTML=list.map(c=>`<div class="tile${active.has(c.n)?' on':''}">${active.has(c.n)?'<span class="tag">ACTIVO</span>':''}${I(c.i)}<b>${esc(c.n)}</b></div>`).join('');
+ perder();
+ bitacora();
+ if(C.isReady()&&S.notice)C.ackNotices();
+}
+function perder(){const st=S.stage||{},all=(S.tasks||[]).filter(t=>t.on);
+ $('pstart').textContent=(!st.pen?'Todavía estás en tus primeros días: por ahora no pierdes monedas. ':st.adapt?'En los días de adaptación solo pierdes por las obligatorias que te falten para llegar a tu meta. ':'')+'Solo se pierden monedas: la experiencia nunca baja.';
+ const DN=['dom','lun','mar','mié','jue','vie','sáb'];
+ const row=(t,txt,cls)=>`<div>${I(t.i)}<span>${esc(t.n)}${t.type==='semanal'?` <small style="color:#ffd6f4">(${t.days.map(d=>DN[d]).join(', ')})</small>`:''}</span><b class="${cls||''}">${txt}</b></div>`;
+ $('pmust').innerHTML=all.filter(t=>!t.opt).map(t=>row(t,'−'+C.pen(t))).join('');
+ $('popt').innerHTML=all.filter(t=>t.opt).map(t=>{const pd=S.ped&&S.ped[t.id];return row(t,pd?'−'+C.pen(t)+' hoy':'0',pd?'':'z')}).join('');
+ $('pcombo').innerHTML=`<div>${I('reloj')}<span>Si te faltan 3 o más misiones obligatorias en un día</span><b>−${C.COMBO}</b></div>`;
+ const NM={1:'Leves',2:'Tablet de las 3 PM',3:'Moderadas',4:'Graves'};
+ $('pfal').innerHTML=[1,2,3,4].map(l=>`<p class="lvh" style="margin-top:8px">Nivel ${l} · ${NM[l]}</p><div class="ml">${C.FALTAS.filter(F=>F.lvl===l).map(F=>`<div>${I(F.i)}<span>${esc(F.n)}</span><b>−${C.FALTA_LVL[l]}</b></div>`).join('')}</div>`).join('')}
+let btab='p';
+function bitacora(){const L=$('blog'),list=S.castList||[];
+ if(btab==='p'){const P=(S.redeem||[]).filter(r=>r.st==='aprobado'||r.st==='entregado').slice().reverse();
+  L.innerHTML=P.map(r=>`<div>${I(r.i)}<span><b class="pz">${esc(r.n)}</b><small>${r.price} monedas · ${r.at?fmtD(r.at):fmtD(r.date)} · ${r.st==='entregado'?'¡Ya te lo dieron!':'Ya está aprobado, falta que te lo den'}</small></span></div>`).join('')||'<p style="margin:0;text-align:center">Todavía no tienes premios. ¡Junta monedas y pide uno en la Tienda!</p>'}
+ else if(btab==='f'){const F=(S.faltas||[]).filter(f=>f.st!=='anulada').slice().reverse();
+  L.innerHTML=F.map(f=>`<div>${I(f.i)}<span><b class="cs">${esc(f.n)}</b><small>${f.coins?'−'+f.coins+' monedas':'Sin descuento'} · Nivel ${f.lvlA}${f.lvlA>f.lvl?' (repetida)':''} · ${fmtD(f.date)}${f.note?' · '+esc(f.note):''}</small></span></div>`).join('')||'<p style="margin:0;text-align:center">¡No tienes faltas! Sigue así.</p>'}
+ else{const K=(S.cast||[]).filter(c=>c.which).slice().reverse();
+  L.innerHTML=K.map(c=>c.forgiven?`<div>${I('estrella')}<span><b class="fg">Te perdonaron un castigo</b><small>Por: ${esc(c.reason)} · ${fmtD(c.date)}</small></span></div>`
+   :`<div>${I((list.find(x=>x.n===c.which)||{}).i||'hojas')}<span><b class="cs">${esc(c.which)}</b><small>Por: ${esc(c.reason)} · ${fmtD(c.date)}</small></span></div>`).join('')||'<p style="margin:0;text-align:center">¡No tienes castigos! Sigue así.</p>'}}
+document.querySelector('.btabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;btab=b.dataset.b;document.querySelectorAll('.btabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));bitacora()});
+function reload(){S=C.load();render()}
+// Fede camina dentro del recuadro de mensajes, sin salirse
+const fede=(()=>{const img=$('fede'),stage=$('stage');let x=20,dir=1,mode='walk',until=0,bob=0,lastF=0,pose='hablando';
+ const H=n=>({caminando:765,hablando:765,contento:765,pensativo:636,victoria:639}[n]||765)/765*stage.clientHeight*.56;
+ const set=(n,flip,dy)=>{if(img.dataset.s!==n||img.dataset.h!=stage.clientHeight){img.src='fede2/'+n+'.webp';img.dataset.s=n;img.dataset.h=stage.clientHeight;img.style.height=H(n)+'px'}img.style.transform=`translateX(${Math.round(x)}px) translateY(${dy||0}px)${flip?' scaleX(-1)':''}`};
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){set('hablando');return{say(){}}}
+ ['caminando','hablando','pensativo','contento','victoria'].forEach(n=>{const i=new Image();i.src='fede2/'+n+'.webp'});
+ let t0=performance.now();
+ function rest(){mode='rest';until=performance.now()+1500+Math.random()*1800;pose=['hablando','hablando','pensativo','contento'][Math.floor(Math.random()*4)]}
+ function tick(t){const dt=Math.min(50,t-t0);t0=t;const max=Math.max(4,stage.clientWidth-(img.clientWidth||70)-8);
+  if(mode==='walk'){x+=dir*0.045*dt;if(x<=4){x=4;dir=1;rest()}else if(x>=max){x=max;dir=-1;rest()}else if(Math.random()<0.0012*dt/16)rest();
+   if(t-lastF>220){bob^=1;lastF=t}set('caminando',dir<0,bob?-4:0)}
+  else{if(x>max)x=max;set(pose,false);if(t>until){mode='walk';if(Math.random()<.5)dir=-dir}}
+  requestAnimationFrame(tick)}
+ requestAnimationFrame(tick);
+ return{say(){mode='rest';pose='victoria';until=performance.now()+2200}}})();
+$('fs').addEventListener('submit',e=>{e.preventDefault();const t=$('mt').value.trim();if(!t)return;
+ if(C.sendMsg(S,t)){$('mt').value='';S=C.load();render();$('from').innerHTML='<b>Fede dice:</b>¡Listo! Tu mensaje ya le llegó a tu hermana.';fede.say()}});
+render();
+}
+</script>
+</body>
+</html>
