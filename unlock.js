@@ -168,7 +168,41 @@ use.addEventListener('click',e=>{e.stopPropagation();if(curD&&curD.type==='bg'&&
 ul.addEventListener('click',()=>{if(st===1)reveal(curD);else if(st===2){ul.classList.add('done');st=3}else if(st===3)next()});
 document.addEventListener('keydown',e=>{if(st&&(e.key==='Enter'||e.key===' '||e.key==='Escape')){e.preventDefault();ul.click()}});
 LV.forEach(l=>{const i=new Image();i.src=card(l[0])});['f1','f2','sb'].forEach(a=>{const i=new Image();i.src=card(a+'-base')});
-window.UNLOCK={
+// ----- lluvia de Frisks: cuando cumple su meta del día. Nivel 1 a 4 según la meta (crece y se queda en 4).
+const frk=document.createElement('div');frk.id='frk';frk.setAttribute('role','dialog');frk.setAttribute('aria-modal','true');frk.setAttribute('aria-label','Lluvia de Frisks');
+const frStyle=document.createElement('style');frStyle.textContent=`
+#frk{position:fixed;inset:0;z-index:88;display:none;overflow:hidden;background:#050a28a6;-webkit-tap-highlight-color:transparent}
+#frk.on{display:block}
+#frk .ft{position:absolute;left:50%;top:5vh;width:min(86vw,560px);transform:translateX(-50%);filter:drop-shadow(4px 4px 0 #0008);animation:frt .9s cubic-bezier(.2,1.6,.4,1) both;z-index:3}
+@keyframes frt{from{transform:translate(-50%,-60vh) scale(.6)}to{transform:translate(-50%,0) scale(1)}}
+#frk .fd{position:absolute;top:-16vh;width:var(--s);height:auto;image-rendering:pixelated;filter:drop-shadow(3px 3px 0 #0006);animation:frf var(--t) linear var(--d) both;z-index:2}
+@keyframes frf{from{transform:translateY(0) rotate(var(--r0))}to{transform:translateY(125vh) rotate(var(--r1))}}
+#frk .fm{position:absolute;left:0;right:0;bottom:0;width:100%;height:auto;image-rendering:pixelated;transform:translateY(100%);transition:transform 3.2s cubic-bezier(.2,.8,.3,1) .5s;z-index:2}
+#frk.grow .fm{transform:translateY(0)}
+#frk .fx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.6);opacity:0;width:min(88vw,460px);text-align:center;background:#000d;border:4px solid #000;box-shadow:inset 0 0 0 3px #ffd23f,6px 6px 0 #000;padding:16px;color:#fff;z-index:4;transition:transform .4s cubic-bezier(.2,1.6,.4,1),opacity .3s}
+#frk.txt .fx{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#frk .fx b{display:block;font:13px/1.6 'Press Start 2P',monospace;color:#ffd23f;margin-bottom:6px}
+#frk .fx span{font-size:17px}#frk .fx small{display:block;margin-top:12px;font-size:13px;color:#cfd8ff}
+@media (prefers-reduced-motion:reduce){#frk .ft{animation:none}#frk .fd{display:none}#frk .fm{transition:none}}`;
+document.head.append(frStyle);
+const mountF=()=>document.body.append(frk);document.body?mountF():addEventListener('DOMContentLoaded',mountF);
+['titulo','monton2','monton3','monton4',...Array.from({length:10},(_,i)=>'d'+(i+1))].forEach(n=>{const i=new Image();i.src='frisks/'+n+'.webp'});
+let frDone=null,frT=[],frPh=0;
+function frPop(at,f){const c=ac();if(!c||muted)return;const t=c.currentTime+at,o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*2.2,t+.07);g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.0001,t+.1);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.11)}
+function frisks(level,cb,bonus){level=Math.max(1,Math.min(4,level||1));frDone=cb;frT.forEach(clearTimeout);frT=[];frPh=1;
+ const N=[0,16,28,42,64][level],rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let h=`<img class="ft" src="frisks/titulo.webp" alt="Lluvia de Frisks">`;
+ for(let i=0;i<N;i++){const s=(Math.random()*5+7).toFixed(1),t=(Math.random()*1.2+1.8).toFixed(2),d=(Math.random()*(2.4+level*.4)).toFixed(2),r0=(Math.random()*360|0),r1=r0+(Math.random()>.5?1:-1)*(180+Math.random()*360|0);
+  h+=`<img class="fd" src="frisks/d${1+Math.floor(Math.random()*10)}.webp" alt="" style="left:${(Math.random()*96-4).toFixed(1)}vw;--s:min(${s}vw,${s*1.4}vh);--t:${t}s;--d:${d}s;--r0:${r0}deg;--r1:${r1}deg">`}
+ if(level>=2)h+=`<img class="fm" src="frisks/monton${level}.webp" alt="">`;
+ h+=`<div class="fx"><b>¡Cumpliste tu meta de hoy!</b><span>${bonus?`+${bonus} monedas de premio`:'¡Sigue así!'}</span><small>Toca para continuar</small></div>`;
+ frk.innerHTML=h;frk.className='on';requestAnimationFrame(()=>requestAnimationFrame(()=>frk.classList.add('grow')));
+ if(!rm)for(let i=0;i<Math.min(14,N/3);i++)frPop(.4+i*(2.6/14)+Math.random()*.1,500+Math.random()*500);
+ const end=()=>{frk.classList.add('txt','grow');frPh=2};
+ if(rm)end();else frT.push(setTimeout(end,3800+level*300))}
+frk.addEventListener('click',()=>{if(frPh===1){frT.forEach(clearTimeout);frk.querySelectorAll('.fd').forEach(e=>e.remove());frk.classList.add('txt','grow');frPh=2;return}
+ frPh=0;frk.className='';frk.innerHTML='';const f=frDone;frDone=null;f&&f()});
+window.UNLOCK={frisks,
  levels:LV,SND,
  queue(levels){levels.forEach(l=>{const d=data(l);q.push(d);const C=window.CORE,B=C&&C.BGS||[],bi=C?C.BG_LVL.indexOf(l):-1;if(l>=2&&bi>=0&&B[bi])q.push({type:'bg',i:bi,from:d.name})});if(!st)next()},
  onUseBg:null,

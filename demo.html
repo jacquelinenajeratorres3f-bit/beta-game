@@ -51,6 +51,12 @@ a{color:#9fb0d6}
   <button type="button" class="r" id="perdida">Ver pantalla rota</button>
  </div>
 
+ <div class="card"><h2>Lluvia de Frisks</h2>
+  <p>Cuando cumple su meta del día. Crece con la meta y se queda en la más grande.</p>
+  <div class="two"><button type="button" id="fr1">Meta 3</button><button type="button" id="fr2">Meta 4–5</button></div>
+  <div class="two" style="margin-top:10px"><button type="button" id="fr3">Meta 6–8</button><button type="button" id="fr4">Meta 10 o todas</button></div>
+ </div>
+
  <div class="card"><h2>Todo seguido</h2>
   <p>Como lo vería ella un día en que perdió monedas y subió de nivel.</p>
   <button type="button" id="all">Ver secuencia completa</button>
@@ -72,6 +78,7 @@ U.onUseBg=i=>{document.body.style.backgroundImage=`url(${C.BGS[i].img})`};
 $('one').addEventListener('click',()=>U.queue([+$('lv').value]));
 $('many').addEventListener('click',()=>{const l=Math.min(+$('lv').value,14);U.queue([l,l+1,l+2])});
 $('fondo').addEventListener('click',()=>{const i=+$('bg').value;U.queueBg?U.queueBg(i):U.queue([i+1])});
+[1,2,3,4].forEach(n=>$('fr'+n).addEventListener('click',()=>U.frisks(n,()=>{},15)));
 $("perdida").addEventListener('click',()=>U.loss(Math.max(1,+$('lm').value||7),Math.max(1,+$('ln').value||2),()=>{}));
 $('all').addEventListener('click',()=>U.loss(7,2,()=>U.queue([+$('lv').value])));
 }

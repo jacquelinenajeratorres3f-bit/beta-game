@@ -145,7 +145,7 @@ function derive(){
   stage:stageFor(a,day),adaptStart:a.adapt&&a.adapt.start||'',avisos:a.avisoDay===day?(a.avisos||0):0,avisoLog:a.avisoLog||[],cast:a.cast||[],seenNoticeAt:k.seenNoticeAt||0,racha:a.racha||{n:0,best:0},castList:castListOf(a),ped:(a.ped||{})[day]||{},exento:!!(a.exento||{})[day],faltas:a.faltas||[]};
  const seenN=k.seenNoticeAt||0;
  s.notice=!!(s.msg&&!s.msg.read)||s.avisoLog.some(x=>x.at>seenN)||s.cast.some(x=>(x.appliedAt||x.at)>seenN);
- s.welcome=!!k.welcome;s.mt={};const mk=k.marks[day]||{};
+ s.welcome=!!k.welcome;s.friskDay=k.friskDay||'';s.mt={};const mk=k.marks[day]||{};
  tasksFor(s,day).forEach(t=>{s.st[t.id]=status(a,k,t.id,day);if(mk[t.id])s.mt[t.id]=mk[t.id]});
  s.redeem=k.req.map(r=>({...r,st:(a.rst[r.id]||{}).st||'pedido',at:(a.rst[r.id]||{}).at}));
  const ss=a.sugSt||{};s.sug=(k.sug||[]).filter(x=>!(ss[x.id]&&ss[x.id].st==='borrado')).map(x=>({...x,...(ss[x.id]||{st:'revision'})}));
@@ -312,6 +312,7 @@ function anularFalta(id){if(role!=='admin')return;const x=(A.faltas||[]).find(f=
 function setPedido(id,on){if(role!=='admin')return;A=A||defAdmin();const d=today();A.ped=A.ped||{};A.ped[d]=A.ped[d]||{};
  if(on)A.ped[d][id]=1;else delete A.ped[d][id];Object.keys(A.ped).forEach(k=>{if(k<yday(yday(yday(d))))delete A.ped[k]});push('admin');emit()}
 function setExento(on){if(role!=='admin')return;A=A||defAdmin();const d=today();A.exento=A.exento||{};if(on)A.exento[d]=1;else delete A.exento[d];push('admin');emit()}
+function ackFrisk(d){if(role!=='kid')return;K=K||defKid();K.friskDay=d;push('kid')}
 function seenWelcome(){if(role!=='kid')return;K=K||defKid();K.welcome=1;push('kid')}
 function newRacha(){if(role!=='kid'||!(aOK&&kOK)&&mode!=='local')return null;K=K||defKid();const a=A||defAdmin();
  const rs=a.log.filter(r=>r.res==='racha');const last=rs.reduce((m,r)=>r.date>m?r.date:m,'');
@@ -336,6 +337,6 @@ function ackNotices(){if(role!=='kid')return;K=K||defKid();K.seenNoticeAt=Date.n
 function setSeen(l){if(role!=='kid')return;K=K||defKid();K.seenLvl=l;push('kid')}
 function resetAdmin(){if(role!=='admin')return;const pin=A&&A.cfg?A.cfg.pin:'1234';A=defAdmin();A.cfg.pin=pin;A.lastClosed=today();
  const k=K||defKid();k.req.forEach(r=>A.rst[r.id]={st:'rechazado',at:today()});k.inbox.forEach(m=>A.inboxDel[m.id]=1);push('admin');emit()}
-window.CORE={RACHA,nextRacha,goalInfo:(s,list)=>goalInfo(A||defAdmin(),list,s.day,x=>s.st[x.id]==='ok'),seenWelcome,newRacha,ackRacha,FALTAS,FALTA_LVL,COMBO,isOpt:(t,ds)=>isOpt(A||defAdmin(),t,ds||today()),addFalta,anularFalta,setPedido,setExento,markWin,addCastNow,castItem,suggest,sugSet,EXTRA,weekStart,DEF_CAST,val,pen,TIERS,CASTIGOS,STAGES,stageFor:ds=>stageFor(A||defAdmin(),ds),closeOf:ds=>closeOf(A||defAdmin(),ds),addAviso,quitarAviso,setCast,delCast,setAdaptStart,ackNotices,BG_LVL,bgBest,newLosses,ackLosses,init,load,save,mark,approve,reject,addXP,request,redeemSet,bgOpen,available,reserved,sendMsg,seen,setSeen,resetAdmin,
+window.CORE={ackFrisk,RACHA,nextRacha,goalInfo:(s,list)=>goalInfo(A||defAdmin(),list,s.day,x=>s.st[x.id]==='ok'),seenWelcome,newRacha,ackRacha,FALTAS,FALTA_LVL,COMBO,isOpt:(t,ds)=>isOpt(A||defAdmin(),t,ds||today()),addFalta,anularFalta,setPedido,setExento,markWin,addCastNow,castItem,suggest,sugSet,EXTRA,weekStart,DEF_CAST,val,pen,TIERS,CASTIGOS,STAGES,stageFor:ds=>stageFor(A||defAdmin(),ds),closeOf:ds=>closeOf(A||defAdmin(),ds),addAviso,quitarAviso,setCast,delCast,setAdaptStart,ackNotices,BG_LVL,bgBest,newLosses,ackLosses,init,load,save,mark,approve,reject,addXP,request,redeemSet,bgOpen,available,reserved,sendMsg,seen,setSeen,resetAdmin,
  isReady:()=>!!(S&&S.ready),mode:()=>mode,BGS,KEY,VAL,PEN,DIF,BLK,DAYS,XPL,NAMES,IC,icon,today,ymd,parse,lvl,tasksFor,todayTasks};
 })();
