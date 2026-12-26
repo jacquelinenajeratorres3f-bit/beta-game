@@ -272,8 +272,7 @@ function racha(cb){const r=C.newRacha();if(!r){cb();return}C.ackRacha(r.max);$('
  $('rcs').textContent=`Cumpliste tu meta ${r.n} días seguidos. Ganaste +${r.c} monedas y +${r.c} XP.`;const el=$('rcel');el.classList.add('on');
  el.onclick=()=>{el.classList.remove('on');cb()}}
 function afterReady(){if(lossOpen||welOpen||$('perfil').classList.contains('on'))return;
- if(location.search.includes('bienvenida')){history.replaceState(null,'',location.pathname);instrucciones(afterReady);return}
- if(!state.welcome){portada(afterReady);return}
+ if(location.search.includes('bienvenida')){history.replaceState(null,'',location.pathname);portada(afterReady);return}
  const L=C.newLosses();
  const next=()=>lluvia(()=>racha(()=>UNLOCK.check(state.xp)));
  if(L&&L.n){lossOpen=true;C.ackLosses(L.max,L.maxF);UNLOCK.loss(L.total,L.n,()=>{lossOpen=false;next()},L.sub)}
