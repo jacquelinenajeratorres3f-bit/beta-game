@@ -123,6 +123,27 @@ nav.tabs .n{position:absolute;top:4px;left:calc(50% + 6px);margin:0;min-width:18
 @media(min-width:900px){nav.tabs{position:sticky;top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line)}nav.tabs .hw{display:flex;gap:4px;padding:0 12px}nav.tabs button{flex-direction:row;gap:8px;min-height:52px;padding:10px 14px;font-size:15px}nav.tabs button svg{width:20px;height:20px}nav.tabs .n{position:static;margin-left:4px}main{padding-bottom:60px}#more{right:12px;top:calc(100% + 6px);bottom:auto}}
 #lock{background:#fff;color:var(--ink)}#lock p{color:var(--mut)}#pin{background:var(--tile);color:var(--ink)}#lock button{background:var(--brand);color:#fff}
 </style>
+<style id="temaB2">
+.zn{border-radius:16px;padding:12px;margin:0 0 16px}
+.zn[hidden]{display:none}
+.zh{display:flex;align-items:center;gap:10px;font:600 17px Inter,sans-serif;margin:2px 2px 12px}
+.zi{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:18px;background:#fff;flex:none}
+.zn .card{background:#fff;border-color:transparent}
+.zn h3{font-size:15px}
+.zn .ap:empty,.zn #pendwrap:empty{display:none}
+.am{background:#faeeda;color:#633806}.gn{background:#eaf3de;color:#27500a}.rd{background:#fcebeb;color:#791f1f}.pu{background:#eeedfe;color:#3c3489}.bl{background:#e6f1fb;color:#0c447c}
+.zn .card{color:var(--ink)}
+.zn .muted{color:var(--mut)!important}
+.zn .empty{background:#fff;border-radius:12px;color:inherit;opacity:.85}
+.kpi div:nth-child(1){background:#faeeda}.kpi div:nth-child(1) b{color:#633806}
+.kpi div:nth-child(2){background:#e6f1fb}.kpi div:nth-child(2) b{color:#0c447c}
+.kpi div:nth-child(3){background:#eaf3de}.kpi div:nth-child(3) b{color:#27500a}
+.kpi div:nth-child(4){background:#faece7}.kpi div:nth-child(4) b{color:#712b13}
+.kpi div:nth-child(5){background:#eeedfe}.kpi div:nth-child(5) b{color:#3c3489}
+@media(max-width:600px){.dl.dt{grid-template-columns:auto 1fr;row-gap:6px}.dl.dt>span:nth-child(3){grid-column:2;justify-content:flex-start!important}}
+h3.tg{display:flex;align-items:center;gap:8px}
+h3.tg::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--tc)}
+</style>
 
 <header><div class="hw">
  <div class="top"><span class="av">JN</span><h1>Hola, Jacqui<span class="sub" id="hsub"></span></h1><a href="index.html#ver">Ver pantalla de Vane</a></div>
@@ -146,28 +167,36 @@ nav.tabs .n{position:absolute;top:4px;left:calc(50% + 6px);margin:0;min-width:18
 <main>
 <section id="v-hoy">
  <h2 id="hoyt">Hoy</h2>
- <div id="inboxw"></div>
- <h3 style="margin-top:0">Esperando tu aprobación</h3>
- <div class="ap" id="wait"></div>
- <div id="pendwrap"></div>
- <div id="castw"></div>
- <h3>Todas las tareas de hoy</h3>
- <div class="ap" id="todo"></div>
- <form class="card pad" id="fadj" style="margin-bottom:18px"><h3 style="margin-top:0">Dar o quitar monedas</h3>
+  <div class="zn am" ><div class="zh"><i class="zi">⏳</i>Por aprobar</div>
+   <div class="ap" id="wait"></div>
+   <div id="pendwrap"></div>
+  </div>
+  <div class="zn pu" id="inboxz"><div class="zh"><i class="zi">💬</i>Mensajes de Vane</div>
+   <div id="inboxw"></div>
+  </div>
+  <div class="zn bl" ><div class="zh"><i class="zi">📋</i>Tareas de hoy</div>
+   <div class="card pad" id="adapt" style="margin-bottom:12px"></div>
+   <div class="ap" id="todo"></div>
+  </div>
+  <div class="zn gn" ><div class="zh"><i class="zi">🪙</i>Dar o quitar monedas</div>
+ <form class="card pad" id="fadj">
   <p class="muted" style="margin:0 0 10px">Ajuste manual: cambia solo sus monedas (la experiencia no cambia). Ella lo verá en su pantalla.</p>
   <div class="two"><div><label for="adjn">Cantidad</label><input id="adjn" type="text" inputmode="numeric" placeholder="Ej: 20" required></div><div><label for="adjr">Motivo (opcional)</label><input id="adjr" type="text" maxlength="120" placeholder="Ej: ayudó a poner la mesa"></div></div>
   <div class="row" style="margin-top:12px"><button class="btn pri" type="submit" data-s="1">+ Dar monedas</button><button class="btn bad" type="submit" data-s="-1">− Quitar monedas</button></div>
   <div id="adjl"></div></form>
- <div class="card pad" id="faltaw" style="margin-bottom:18px"></div>
- <form class="row" id="fcast" style="margin:-6px 0 18px"><input id="castr" type="text" maxlength="120" placeholder="Motivo de un castigo directo (opcional)" style="flex:1;min-width:180px"><button class="btn bad" type="submit">Agregar castigo</button></form>
- <div class="gr2">
-  <div class="card pad" id="adapt"></div>
+  </div>
+  <div class="zn rd" ><div class="zh"><i class="zi">⚠️</i>Faltas, avisos y castigos</div>
+   <div id="castw"></div>
+   <div class="card pad" id="faltaw" style="margin:12px 0"></div>
+   <form class="row" id="fcast" style="margin:0 0 12px"><input id="castr" type="text" maxlength="120" placeholder="Motivo de un castigo directo (opcional)" style="flex:1;min-width:180px"><button class="btn bad" type="submit">Agregar castigo</button></form>
   <div class="card pad"><h3 style="margin-top:0">Llamadas de atención</h3>
    <div class="row"><b class="big2" id="avn">0/3</b><span class="muted">Se reinician cada día. Al llegar a 3 en el mismo día se aplica un castigo.</span></div>
    <form class="row" id="fav" style="margin-top:10px"><input id="avnote" type="text" maxlength="120" placeholder="Motivo (opcional)" style="flex:1;min-width:160px"><button class="btn bad" type="submit">+1 aviso</button><button class="btn" type="button" id="avundo">Quitar último</button></form>
   </div>
- </div>
- <form class="card" id="fmsg" style="padding:14px 16px;margin-bottom:18px"><label for="msg" style="margin-top:0">Mensaje para ella (lo ve en Reglas)</label><textarea id="msg" maxlength="240" rows="2" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font:16px Inter,sans-serif;resize:vertical"></textarea><div class="row" style="margin-top:10px"><button class="btn pri" type="submit">Enviar</button><button class="btn" type="button" id="msgdel">Borrar mensaje</button><span class="muted" id="msgst"></span></div></form>
+  </div>
+  <div class="zn pu" ><div class="zh"><i class="zi">💬</i>Mensaje para Vane</div>
+   <form class="card" id="fmsg" style="padding:14px 16px"><label for="msg" style="margin-top:0">Lo ve en su pantalla de Reglas</label><textarea id="msg" maxlength="240" rows="2" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font:16px Inter,sans-serif;resize:vertical"></textarea><div class="row" style="margin-top:10px"><button class="btn pri" type="submit">Enviar</button><button class="btn" type="button" id="msgdel">Borrar mensaje</button><span class="muted" id="msgst"></span></div></form>
+  </div>
 </section>
 
 <style>
@@ -200,11 +229,11 @@ tr.off td{opacity:.5}
 <section id="v-bit" hidden>
  <div class="row" style="justify-content:space-between"><h2>Bitácora</h2><button class="btn" id="bitcsv" type="button">Copiar para Excel</button></div>
  <p class="muted" id="bitmsg" style="margin-top:0">Todo lo que ha ganado y todos los castigos, con fecha y motivo. Ella ve lo mismo en su pantalla de Reglas.</p>
- <h3>Premios que ha conseguido</h3>
+ <h3 class="tg" style="--tc:#639922">Premios que ha conseguido</h3>
  <div class="card scroll"><table class="stack" id="bitp"><thead><tr><th>Premio</th><th>Monedas</th><th>Lo pidió</th><th>Aprobado</th><th>Estado</th></tr></thead><tbody></tbody></table></div>
- <h3>Faltas registradas</h3>
+ <h3 class="tg" style="--tc:#e24b4a">Faltas registradas</h3>
  <div class="card scroll"><table class="stack" id="bitf"><thead><tr><th>Fecha</th><th>Falta</th><th>Nivel</th><th>Monedas</th><th>Estado</th></tr></thead><tbody></tbody></table></div>
- <h3>Castigos</h3>
+ <h3 class="tg" style="--tc:#e24b4a">Castigos</h3>
  <div class="card scroll"><table class="stack" id="bitc"><thead><tr><th>Fecha</th><th>Motivo</th><th>Castigo</th><th>Estado</th></tr></thead><tbody></tbody></table></div>
 </section>
 <section id="v-hist" hidden>
@@ -242,14 +271,14 @@ input[type=text],input[type=time],input[type=password],input[type=date],select.i
 <section id="v-prem" hidden>
  <h2>Premios</h2>
  <div id="sugw"></div>
- <h3 style="margin-top:0">Pedidos por aprobar</h3>
+ <h3 class="tg" style="--tc:#ef9f27;margin-top:0">Pedidos por aprobar</h3>
  <div class="ap" id="rq"></div>
- <h3>Aprobados por entregar</h3>
+ <h3 class="tg" style="--tc:#639922">Aprobados por entregar</h3>
  <div class="ap" id="rd"></div>
  <div class="row" style="justify-content:space-between;margin-top:22px"><h3 style="margin:0">Lista de premios</h3><button class="btn pri" id="newp" type="button">+ Nuevo premio</button></div>
  <p class="muted">Ella pide el premio; las monedas se descuentan cuando lo apruebas. Pausa un premio para ocultarlo de la tienda.</p>
  <div class="card scroll"><table class="stack" id="ptab"><thead><tr><th>Premio</th><th>Nivel</th><th>Precio</th><th>Visible</th><th></th></tr></thead><tbody></tbody></table></div>
- <h3>Historial de canjes</h3>
+ <h3 class="tg" style="--tc:#378add">Historial de canjes</h3>
  <div class="card scroll"><table class="stack" id="rtab"><thead><tr><th>Fecha</th><th>Premio</th><th>Monedas</th><th>Estado</th></tr></thead><tbody></tbody></table></div>
 </section>
 <section id="v-aj" hidden>
@@ -361,7 +390,7 @@ function mtime(ts){if(!ts)return '';const d=new Date(ts),hm=String(d.getHours())
  return `<div class="mt${out?' out':''}">Marcada a las ${d.toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'})}${out?' · fuera de horario':''}</div>`}
 function itm(t,acts){return `<div class="card ai"><span class="ico">${C.icon(t.i)}</span><div><div class="nm">${esc(t.n)}</div><div class="muted">${C.BLK[t.b]} · +${C.val(t)} monedas${t.date&&t.pendDate?` · ${fmtD(t.pendDate)}`:''}</div>${mtime(t.mt)}</div>${acts}</div>`}
 function inbox(){const ib=(S.inbox||[]).slice().reverse();
- $('inboxw').innerHTML=ib.length?`<h3 style="margin-top:0">Mensajes de ella</h3><div class="ap" style="margin-bottom:18px">${ib.slice(0,10).map(m=>`<div class="card ai" style="${m.read?'':'border-color:var(--wait);box-shadow:inset 4px 0 0 var(--wait)'}"><span class="ico" style="background:var(--brand)"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="#e6f5c8" d="M0 1h8v6H0zm1 1v1h1v1h1v1h2V4h1V3h1V2H6v1H5v1H3V3H2V2z"/></svg></span><div><div class="nm" style="font-weight:500;white-space:pre-wrap">${esc(m.t)}</div><div class="muted">${new Date(m.at).toLocaleString('es-MX',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${m.read?' · Leído':''}</div></div><div class="acts">${m.read?`<button class="btn" data-mdel="${m.id}" type="button">Borrar</button>`:`<button class="btn pri" data-mread="${m.id}" type="button">Marcar leído</button>`}</div></div>`).join('')}</div>`:'';}
+ $('inboxz').hidden=!ib.length;$('inboxw').innerHTML=ib.length?`<div class="ap">${ib.slice(0,10).map(m=>`<div class="card ai" style="${m.read?'':'border-color:var(--wait);box-shadow:inset 4px 0 0 var(--wait)'}"><span class="ico" style="background:var(--brand)"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="#e6f5c8" d="M0 1h8v6H0zm1 1v1h1v1h1v1h2V4h1V3h1V2H6v1H5v1H3V3H2V2z"/></svg></span><div><div class="nm" style="font-weight:500;white-space:pre-wrap">${esc(m.t)}</div><div class="muted">${new Date(m.at).toLocaleString('es-MX',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${m.read?' · Leído':''}</div></div><div class="acts">${m.read?`<button class="btn" data-mdel="${m.id}" type="button">Borrar</button>`:`<button class="btn pri" data-mread="${m.id}" type="button">Marcar leído</button>`}</div></div>`).join('')}</div>`:'';}
 function faltaCard(){const st=S.stage||{},y=(()=>{const d=C.parse(S.day);d.setDate(d.getDate()-1);return C.ymd(d)})();
  const hoyF=S.faltas.filter(f=>f.date===S.day).slice().reverse();
  const btn=F=>{const rep=F.lvl<=2&&S.faltas.some(x=>x.fid===F.id&&x.date===y&&x.st!=='anulada'),c=C.FALTA_LVL[rep?F.lvl+1:F.lvl];
@@ -386,7 +415,7 @@ function hoy(){
  $('wait').innerHTML=w.length?w.map(t=>itm({...t,mt:S.mt[t.id]},`<div class="acts"><button class="trb" data-tr="${t.id}" type="button" title="Rechaza y registra falta de Nivel 4">Trampa</button><button class="rb no" data-no="${t.id}" type="button" aria-label="Rechazar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="rb ok" data-ok="${t.id}" type="button" aria-label="Aprobar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>`)).join(''):'<div class="card empty">No hay tareas esperando. Cuando ella marque una, aparecerá aquí.</div>';
  $('pendwrap').innerHTML=S.pend.length?`<h3>De días anteriores (sin revisar)</h3><div class="ap">${S.pend.map((p,i)=>{const t=S.tasks.find(x=>x.id===p.id)||p;return itm({...t,n:p.n,d:p.d,b:p.b,date:1,pendDate:p.date,mt:p.mt},`<div class="acts"><button class="trb" data-ptr="${i}" type="button">Trampa</button><button class="rb no" data-pno="${i}" type="button" aria-label="Rechazar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="rb ok" data-pok="${i}" type="button" aria-label="Aprobar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>`)}).join('')}</div>`:'';
  $('todo').innerHTML=['m','t','n'].map(b=>{const ts=list.filter(t=>t.b===b);if(!ts.length)return '';const ok=ts.filter(t=>S.st[t.id]==='ok').length;
-  return `<div class="card day"><div class="bh"><span>${C.BLK[b]} · ${S.cfg.blocks[b][0]}–${S.cfg.blocks[b][1]}</span><span class="muted">${ok}/${ts.length}</span></div>${ts.map(t=>{const k=S.st[t.id]||'p',pd=!!S.ped[t.id];return `<div class="dl"><span class="ico">${C.icon(t.i)}</span><span>${esc(t.n)}${t.opt?` <span class="chip opt">${pd?'Pedida hoy':'Opcional'}</span>`:` <span class="muted">−${C.pen(t)}</span>`}</span><span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end">${t.opt?`<button class="pedb${pd?' on':''}" type="button" data-ped="${t.id}">${pd?'✓ Se lo pedí hoy':'Se lo pedí hoy'}</button>`:''}<span class="chip ${k}">${ST[k]}</span></span></div>`}).join('')}</div>`}).join('')||'<div class="card empty">No hay tareas para hoy.</div>';
+  return `<div class="card day"><div class="bh"><span>${C.BLK[b]} · ${S.cfg.blocks[b][0]}–${S.cfg.blocks[b][1]}</span><span class="muted">${ok}/${ts.length}</span></div>${ts.map(t=>{const k=S.st[t.id]||'p',pd=!!S.ped[t.id];return `<div class="dl dt"><span class="ico">${C.icon(t.i)}</span><span>${esc(t.n)}${t.opt?` <span class="chip opt">${pd?'Pedida hoy':'Opcional'}</span>`:` <span class="muted">−${C.pen(t)}</span>`}</span><span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end">${t.opt?`<button class="pedb${pd?' on':''}" type="button" data-ped="${t.id}">${pd?'✓ Se lo pedí hoy':'Se lo pedí hoy'}</button>`:''}<span class="chip ${k}">${ST[k]}</span></span></div>`}).join('')}</div>`}).join('')||'<div class="card empty">No hay tareas para hoy.</div>';
 }
 $('fmsg').addEventListener('submit',e=>{e.preventDefault();const t=$('msg').value.trim();if(!t)return;S.msg={t,at:Date.now(),read:false};C.save(S);$('msg').value='';toast('Mensaje enviado');render()});
 $('msgdel').addEventListener('click',()=>{S.msg=null;C.save(S);render()});
