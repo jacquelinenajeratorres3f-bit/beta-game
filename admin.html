@@ -77,8 +77,55 @@ h3{font-size:18px;margin:22px 0 10px}
 .ico{width:34px;height:34px;flex:none;display:grid;place-items:center;background:#0b1430;border-radius:8px}
 .ico svg{width:22px;height:22px}
 </style>
+<style id="temaB">
+/* Tema B: app limpia, fondo blanco siempre */
+:root,:root[data-theme]{color-scheme:light;--bg:#ffffff;--card:#ffffff;--ink:#1d1d1f;--mut:#6e6e76;--line:#ebebef;--brand:#2f5fe3;--lime:#e9efff;--ok:#1f9d57;--bad:#e5484d;--okbg:#e7f6ee;--badbg:#fdecec;--wait:#b46a00;--waitbg:#fff3dc;--tile:#f4f5f8}
+body{background:#fff;color:var(--ink);font-family:Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:Inter,system-ui,sans-serif;font-weight:600;letter-spacing:-.01em}
+header{background:#fff;color:var(--ink);padding:18px 16px 4px}
+.top h1{font-size:24px}
+.top .sub{display:block;font:400 14px Inter,sans-serif;color:var(--mut);margin-top:4px}
+.top a{color:var(--brand);font-size:14px;font-weight:500;background:var(--lime);padding:8px 12px;border-radius:999px;text-decoration:none}
+.av{width:40px;height:40px;border-radius:50%;background:var(--lime);color:var(--brand);display:grid;place-items:center;font-weight:600;font-size:15px;flex:none}
+.kpi{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:16px;background:none;border:0}
+.kpi div{background:var(--tile);border-radius:14px;padding:12px 14px}
+.kpi b{font:600 24px/1.1 Inter,sans-serif;color:var(--ink)}
+.kpi span{font-size:13px;color:var(--mut)}
+.kpi .warn{background:var(--waitbg)}.kpi .warn b{color:var(--wait)}
+@media(max-width:600px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+main{padding:12px 16px 110px}
+h2{font-size:22px}
+.card{border:1px solid var(--line);border-radius:14px;box-shadow:none}
+.btn{border-radius:12px;border-color:var(--line);font-weight:500}
+.btn.pri{background:var(--brand);border-color:var(--brand)}
+.bh{background:var(--tile);border-radius:14px 14px 0 0}
+.ico{background:#1b2b62;border-radius:10px}
+input[type=text],input[type=number],input[type=date],input[type=time],input[type=password],select,textarea{border:1px solid var(--line);border-radius:12px;background:#fff}
+/* botones redondos de aprobar / rechazar */
+.rb{width:46px;height:46px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;flex:none}
+.rb svg{width:22px;height:22px}
+.rb.ok{background:var(--okbg);color:var(--ok)}.rb.no{background:var(--badbg);color:var(--bad)}
+.rb:active{transform:scale(.94)}
+.trb{border:0;background:none;color:var(--mut);font-size:12px;text-decoration:underline;cursor:pointer;padding:4px}
+.ai .acts{align-items:center}
+@media(max-width:560px){.ai{grid-template-columns:auto 1fr auto}.ai .acts{grid-column:auto}}
+/* menú de abajo */
+nav.tabs{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:30;background:#fff;border-top:1px solid var(--line);border-bottom:0;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs .hw{display:grid;grid-template-columns:repeat(5,1fr);gap:0;padding:0 4px;overflow:visible;position:relative}
+nav.tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 8px;min-height:60px;font-size:12px;font-weight:500;color:var(--mut);border:0;position:relative}
+nav.tabs button svg{width:24px;height:24px}
+nav.tabs button.on{color:var(--brand)}
+nav.tabs .n{position:absolute;top:4px;left:calc(50% + 6px);margin:0;min-width:18px;padding:0 5px;font-size:11px;line-height:18px}
+#more{position:absolute;bottom:calc(100% + 8px);right:8px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px #0002;padding:6px;display:grid;min-width:200px}
+#more[hidden]{display:none}
+#more button{flex-direction:row;min-height:48px;justify-content:flex-start;gap:12px;padding:8px 12px;font-size:15px;color:var(--ink);border-radius:10px}
+#more button.on{background:var(--lime);color:var(--brand)}
+@media(min-width:900px){nav.tabs{position:sticky;top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line)}nav.tabs .hw{display:flex;gap:4px;padding:0 12px}nav.tabs button{flex-direction:row;gap:8px;min-height:52px;padding:10px 14px;font-size:15px}nav.tabs button svg{width:20px;height:20px}nav.tabs .n{position:static;margin-left:4px}main{padding-bottom:60px}#more{right:12px;top:calc(100% + 6px);bottom:auto}}
+#lock{background:#fff;color:var(--ink)}#lock p{color:var(--mut)}#pin{background:var(--tile);color:var(--ink)}#lock button{background:var(--brand);color:#fff}
+</style>
+
 <header><div class="hw">
- <div class="top"><h1>Panel de administración</h1><a href="index.html#ver">Ver pantalla de la niña</a></div>
+ <div class="top"><span class="av">JN</span><h1>Hola, Jacqui<span class="sub" id="hsub"></span></h1><a href="index.html#ver">Ver pantalla de Vane</a></div>
  <div class="kpi" id="kpi"></div>
 </div></header>
 <nav class="tabs"><div class="hw" id="tabs"></div></nav>
@@ -99,7 +146,20 @@ h3{font-size:18px;margin:22px 0 10px}
 <main>
 <section id="v-hoy">
  <h2 id="hoyt">Hoy</h2>
- <form class="card" id="fmsg" style="padding:14px 16px;margin-bottom:18px"><label for="msg" style="margin-top:0">Mensaje para ella (lo ve en Reglas)</label><textarea id="msg" maxlength="240" rows="2" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font:16px Inter,sans-serif;resize:vertical"></textarea><div class="row" style="margin-top:10px"><button class="btn pri" type="submit">Enviar</button><button class="btn" type="button" id="msgdel">Borrar mensaje</button><span class="muted" id="msgst"></span></div></form>
+ <div id="inboxw"></div>
+ <h3 style="margin-top:0">Esperando tu aprobación</h3>
+ <div class="ap" id="wait"></div>
+ <div id="pendwrap"></div>
+ <div id="castw"></div>
+ <h3>Todas las tareas de hoy</h3>
+ <div class="ap" id="todo"></div>
+ <form class="card pad" id="fadj" style="margin-bottom:18px"><h3 style="margin-top:0">Dar o quitar monedas</h3>
+  <p class="muted" style="margin:0 0 10px">Ajuste manual: cambia solo sus monedas (la experiencia no cambia). Ella lo verá en su pantalla.</p>
+  <div class="two"><div><label for="adjn">Cantidad</label><input id="adjn" type="text" inputmode="numeric" placeholder="Ej: 20" required></div><div><label for="adjr">Motivo (opcional)</label><input id="adjr" type="text" maxlength="120" placeholder="Ej: ayudó a poner la mesa"></div></div>
+  <div class="row" style="margin-top:12px"><button class="btn pri" type="submit" data-s="1">+ Dar monedas</button><button class="btn bad" type="submit" data-s="-1">− Quitar monedas</button></div>
+  <div id="adjl"></div></form>
+ <div class="card pad" id="faltaw" style="margin-bottom:18px"></div>
+ <form class="row" id="fcast" style="margin:-6px 0 18px"><input id="castr" type="text" maxlength="120" placeholder="Motivo de un castigo directo (opcional)" style="flex:1;min-width:180px"><button class="btn bad" type="submit">Agregar castigo</button></form>
  <div class="gr2">
   <div class="card pad" id="adapt"></div>
   <div class="card pad"><h3 style="margin-top:0">Llamadas de atención</h3>
@@ -107,20 +167,7 @@ h3{font-size:18px;margin:22px 0 10px}
    <form class="row" id="fav" style="margin-top:10px"><input id="avnote" type="text" maxlength="120" placeholder="Motivo (opcional)" style="flex:1;min-width:160px"><button class="btn bad" type="submit">+1 aviso</button><button class="btn" type="button" id="avundo">Quitar último</button></form>
   </div>
  </div>
- <form class="card pad" id="fadj" style="margin-bottom:18px"><h3 style="margin-top:0">Dar o quitar monedas</h3>
-  <p class="muted" style="margin:0 0 10px">Ajuste manual: cambia solo sus monedas (la experiencia no cambia). Ella lo verá en su pantalla.</p>
-  <div class="two"><div><label for="adjn">Cantidad</label><input id="adjn" type="text" inputmode="numeric" placeholder="Ej: 20" required></div><div><label for="adjr">Motivo (opcional)</label><input id="adjr" type="text" maxlength="120" placeholder="Ej: ayudó a poner la mesa"></div></div>
-  <div class="row" style="margin-top:12px"><button class="btn pri" type="submit" data-s="1">+ Dar monedas</button><button class="btn bad" type="submit" data-s="-1">− Quitar monedas</button></div>
-  <div id="adjl"></div></form>
- <div class="card pad" id="faltaw" style="margin-bottom:18px"></div>
- <div id="castw"></div>
- <form class="row" id="fcast" style="margin:-6px 0 18px"><input id="castr" type="text" maxlength="120" placeholder="Motivo de un castigo directo (opcional)" style="flex:1;min-width:180px"><button class="btn bad" type="submit">Agregar castigo</button></form>
- <div id="inboxw"></div>
- <h3 style="margin-top:0">Esperando tu aprobación</h3>
- <div class="ap" id="wait"></div>
- <div id="pendwrap"></div>
- <h3>Todas las tareas de hoy</h3>
- <div class="ap" id="todo"></div>
+ <form class="card" id="fmsg" style="padding:14px 16px;margin-bottom:18px"><label for="msg" style="margin-top:0">Mensaje para ella (lo ve en Reglas)</label><textarea id="msg" maxlength="240" rows="2" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font:16px Inter,sans-serif;resize:vertical"></textarea><div class="row" style="margin-top:10px"><button class="btn pri" type="submit">Enviar</button><button class="btn" type="button" id="msgdel">Borrar mensaje</button><span class="muted" id="msgst"></span></div></form>
 </section>
 
 <style>
@@ -290,13 +337,22 @@ $('pinf').addEventListener('submit',e=>{e.preventDefault();if($('pin').value===S
 try{if(sessionStorage.getItem('adm-ok')==='1')$('lock').remove()}catch(e){}
 
 // --- pestañas
-const TABS=[['hoy','Hoy'],['sem','Semana'],['bit','Bitácora'],['tareas','Tareas'],['prem','Premios'],['hist','Historial'],['graf','Gráficas'],['aj','Ajustes']];
+const TABS=[['hoy','Hoy'],['sem','Semana'],['prem','Premios'],['tareas','Tareas'],['bit','Bitácora'],['hist','Historial'],['graf','Gráficas'],['aj','Ajustes']];
+const MAIN=['hoy','sem','prem','tareas'];const TICO={"hoy": "<path d=\"M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z\"/>", "sem": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/>", "prem": "<rect x=\"3\" y=\"8\" width=\"18\" height=\"4\" rx=\"1\"/><path d=\"M12 8v13M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8M7.5 8a2.5 2.5 0 1 1 4.5-1.5A2.5 2.5 0 1 1 16.5 8\"/>", "tareas": "<path d=\"M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2\"/>", "mas": "<circle cx=\"5\" cy=\"12\" r=\"1.5\"/><circle cx=\"12\" cy=\"12\" r=\"1.5\"/><circle cx=\"19\" cy=\"12\" r=\"1.5\"/>", "bit": "<path d=\"M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z\"/><path d=\"M5 17a3 3 0 0 1 3-3h11\"/>", "hist": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>", "graf": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "aj": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z\"/>"};
+const tsvg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TICO[k]}</svg>`;
+let moreOpen=false;
 function tabs(){const n=Object.values(S.st).filter(v=>v==='w').length+S.pend.length+(S.inbox||[]).filter(m=>!m.read).length+(S.cast||[]).filter(c=>!c.which).length;
  const np=S.redeem.filter(r=>r.st==='pedido').length+(S.sug||[]).filter(x=>x.st==='revision').length;
- $('tabs').innerHTML=TABS.map(([k,t])=>`<button type="button" data-v="${k}" class="${k===view?'on':''}">${t}${k==='hoy'&&n?`<span class="n">${n}</span>`:''}${k==='prem'&&np?`<span class="n">${np}</span>`:''}</button>`).join('')}
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;TABS.forEach(([k])=>$('v-'+k).hidden=k!==view);tabs();render()});
+ const wide=matchMedia('(min-width:900px)').matches,bd=k=>k==='hoy'&&n?`<span class="n">${n}</span>`:k==='prem'&&np?`<span class="n">${np}</span>`:'';
+ const b=([k,t])=>`<button type="button" data-v="${k}" class="${k===view?'on':''}" ${k===view?'aria-current="page"':''}>${tsvg(k)}<span>${t}</span>${bd(k)}</button>`;
+ if(wide){$('tabs').innerHTML=TABS.map(b).join('');return}
+ const extra=TABS.filter(([k])=>!MAIN.includes(k)),inExtra=extra.some(([k])=>k===view);
+ $('tabs').innerHTML=TABS.filter(([k])=>MAIN.includes(k)).map(b).join('')+`<button type="button" data-more="1" class="${inExtra?'on':''}" aria-expanded="${moreOpen}">${tsvg('mas')}<span>Más</span></button><div id="more" ${moreOpen?'':'hidden'}>${extra.map(b).join('')}</div>`}
+addEventListener('resize',()=>tabs());
+document.addEventListener('click',e=>{if(moreOpen&&e.target.isConnected&&!e.target.closest('nav.tabs')){moreOpen=false;tabs()}});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.more){moreOpen=!moreOpen;tabs();return}moreOpen=false;view=b.dataset.v;scrollTo(0,0);TABS.forEach(([k])=>$('v-'+k).hidden=k!==view);tabs();render()});
 
-function kpi(){if(!S.ready){$('kpi').innerHTML='<div style="grid-column:1/-1"><b style="font-size:18px">'+(S.mode==='local'?'Sin conexión a la nube':'Conectando…')+'</b><span>'+(S.mode==='local'?'Abre la app con tu cuenta de Claude':'Cargando los datos')+'</span></div>';return}
+function kpi(){const hs=$('hsub');if(hs){const t=C.parse(S.day||C.today()).toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});hs.textContent=t.charAt(0).toUpperCase()+t.slice(1)}if(!S.ready){$('kpi').innerHTML='<div style="grid-column:1/-1"><b style="font-size:18px">'+(S.mode==='local'?'Sin conexión a la nube':'Conectando…')+'</b><span>'+(S.mode==='local'?'Abre la app con tu cuenta de Claude':'Cargando los datos')+'</span></div>';return}
 const L=C.lvl(S.xp),list=C.todayTasks(S),ok=list.filter(t=>S.st[t.id]==='ok').length,w=Object.values(S.st).filter(v=>v==='w').length+S.pend.length;
  $('kpi').innerHTML=`<div class="${w?'warn':''}"><b>${w}</b><span>por aprobar</span></div><div><b>${ok}/${list.length}</b><span>aprobadas hoy</span></div><div><b>${S.coins}</b><span>monedas</span></div><div><b>${(S.racha||{}).n||0} 🔥</b><span>días de racha${(S.racha||{}).best?' · mejor: '+S.racha.best:''}</span></div><div><b>Nv ${L.l}</b><span>${esc(C.NAMES[L.l-1])}${L.next?` · faltan ${L.next} XP`:''}</span></div>`}
 
@@ -327,8 +383,8 @@ function hoy(){
 
  $('hoyt').textContent='Hoy · '+C.parse(S.day).toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
  const list=C.todayTasks(S),w=list.filter(t=>S.st[t.id]==='w');
- $('wait').innerHTML=w.length?w.map(t=>itm({...t,mt:S.mt[t.id]},`<div class="acts"><button class="btn ok" data-ok="${t.id}" type="button">Aprobar</button><button class="btn bad" data-no="${t.id}" type="button">Rechazar</button><button class="btn bad" data-tr="${t.id}" type="button" title="Rechaza y registra falta de Nivel 4">Trampa</button></div>`)).join(''):'<div class="card empty">No hay tareas esperando. Cuando ella marque una, aparecerá aquí.</div>';
- $('pendwrap').innerHTML=S.pend.length?`<h3>De días anteriores (sin revisar)</h3><div class="ap">${S.pend.map((p,i)=>{const t=S.tasks.find(x=>x.id===p.id)||p;return itm({...t,n:p.n,d:p.d,b:p.b,date:1,pendDate:p.date,mt:p.mt},`<div class="acts"><button class="btn ok" data-pok="${i}" type="button">Aprobar</button><button class="btn bad" data-pno="${i}" type="button">Rechazar</button><button class="btn bad" data-ptr="${i}" type="button">Trampa</button></div>`)}).join('')}</div>`:'';
+ $('wait').innerHTML=w.length?w.map(t=>itm({...t,mt:S.mt[t.id]},`<div class="acts"><button class="trb" data-tr="${t.id}" type="button" title="Rechaza y registra falta de Nivel 4">Trampa</button><button class="rb no" data-no="${t.id}" type="button" aria-label="Rechazar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="rb ok" data-ok="${t.id}" type="button" aria-label="Aprobar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>`)).join(''):'<div class="card empty">No hay tareas esperando. Cuando ella marque una, aparecerá aquí.</div>';
+ $('pendwrap').innerHTML=S.pend.length?`<h3>De días anteriores (sin revisar)</h3><div class="ap">${S.pend.map((p,i)=>{const t=S.tasks.find(x=>x.id===p.id)||p;return itm({...t,n:p.n,d:p.d,b:p.b,date:1,pendDate:p.date,mt:p.mt},`<div class="acts"><button class="trb" data-ptr="${i}" type="button">Trampa</button><button class="rb no" data-pno="${i}" type="button" aria-label="Rechazar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="rb ok" data-pok="${i}" type="button" aria-label="Aprobar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>`)}).join('')}</div>`:'';
  $('todo').innerHTML=['m','t','n'].map(b=>{const ts=list.filter(t=>t.b===b);if(!ts.length)return '';const ok=ts.filter(t=>S.st[t.id]==='ok').length;
   return `<div class="card day"><div class="bh"><span>${C.BLK[b]} · ${S.cfg.blocks[b][0]}–${S.cfg.blocks[b][1]}</span><span class="muted">${ok}/${ts.length}</span></div>${ts.map(t=>{const k=S.st[t.id]||'p',pd=!!S.ped[t.id];return `<div class="dl"><span class="ico">${C.icon(t.i)}</span><span>${esc(t.n)}${t.opt?` <span class="chip opt">${pd?'Pedida hoy':'Opcional'}</span>`:` <span class="muted">−${C.pen(t)}</span>`}</span><span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end">${t.opt?`<button class="pedb${pd?' on':''}" type="button" data-ped="${t.id}">${pd?'✓ Se lo pedí hoy':'Se lo pedí hoy'}</button>`:''}<span class="chip ${k}">${ST[k]}</span></span></div>`}).join('')}</div>`}).join('')||'<div class="card empty">No hay tareas para hoy.</div>';
 }
