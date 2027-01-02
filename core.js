@@ -280,15 +280,17 @@ const seen=()=>(K||defKid()).seenLvl;
 // pérdidas de monedas que ella todavía no ha visto (penalizaciones del cierre de día)
 function newLosses(){if(!(aOK&&kOK)&&mode!=='local')return null;K=K||defKid();const a=A||defAdmin();
  const miss=a.log.filter(r=>(r.res==='miss'||r.res==='combo')&&r.coins<0);
+ const aj=a.log.filter(r=>r.res==='ajuste'&&r.coins<0);if(K.seenAjAt==null){K.seenAjAt=aj.reduce((m,r)=>Math.max(m,r.at||0),0);push('kid')}
+ const na=aj.filter(r=>(r.at||0)>K.seenAjAt);
  const fal=(a.faltas||[]).filter(f=>f.st!=='anulada'&&f.coins>0);
  if(K.seenMissDay==null){K.seenMissDay=miss.reduce((m,r)=>r.date>m?r.date:m,'');K.seenFaltaAt=fal.reduce((m,f)=>f.at>m?f.at:m,0);push('kid');return null}
  if(K.seenFaltaAt==null){K.seenFaltaAt=fal.reduce((m,f)=>f.at>m?f.at:m,0);push('kid')}
- const nw=miss.filter(r=>r.date>K.seenMissDay),nf=fal.filter(f=>f.at>K.seenFaltaAt);if(!nw.length&&!nf.length)return null;
- const nm=nw.filter(r=>r.res==='miss').length,total=nw.reduce((s,r)=>s-r.coins,0)+nf.reduce((s,f)=>s+f.coins,0);
+ const nw=miss.filter(r=>r.date>K.seenMissDay),nf=fal.filter(f=>f.at>K.seenFaltaAt);if(!nw.length&&!nf.length&&!na.length)return null;
+ const nm=nw.filter(r=>r.res==='miss').length,total=nw.reduce((s,r)=>s-r.coins,0)+nf.reduce((s,f)=>s+f.coins,0)+na.reduce((s,r)=>s-r.coins,0);
  const parts=[];if(nm)parts.push(nm===1?'No hiciste 1 misión.':`No hiciste ${nm} misiones.`);if(nw.some(r=>r.res==='combo'))parts.push('Día incompleto: −'+COMBO+'.');
- nf.forEach(f=>parts.push(f.n+(f.lvlA>f.lvl?' (repetida)':'')+'.'));
- return {total,n:nm+nf.length,sub:parts.join(' '),max:nw.reduce((m,r)=>r.date>m?r.date:m,K.seenMissDay),maxF:nf.reduce((m,f)=>f.at>m?f.at:m,K.seenFaltaAt)}}
-function ackLosses(max,maxF){if(role!=='kid')return;K=K||defKid();K.seenMissDay=max;if(maxF!=null)K.seenFaltaAt=maxF;push('kid')}
+ nf.forEach(f=>parts.push(f.n+(f.lvlA>f.lvl?' (repetida)':'')+'.'));na.forEach(r=>parts.push(r.n+'.'));
+ return {total,n:nm+nf.length+na.length,sub:parts.join(' '),maxA:na.reduce((m,r)=>Math.max(m,r.at||0),K.seenAjAt),max:nw.reduce((m,r)=>r.date>m?r.date:m,K.seenMissDay),maxF:nf.reduce((m,f)=>f.at>m?f.at:m,K.seenFaltaAt)}}
+function ackLosses(max,maxF,maxA){if(role!=='kid')return;K=K||defKid();K.seenMissDay=max;if(maxF!=null)K.seenFaltaAt=maxF;if(maxA!=null)K.seenAjAt=maxA;push('kid')}
 // --- avisos y castigos (los maneja el panel)
 function addAviso(note){if(role!=='admin')return null;A=A||defAdmin();const d=today();if(A.avisoDay!==d){A.avisoDay=d;A.avisos=0}
  if(A.avisos>=3)return 'lleno';A.avisos=(A.avisos||0)+1;A.avisoLog=A.avisoLog||[];
@@ -298,6 +300,18 @@ function addAviso(note){if(role!=='admin')return null;A=A||defAdmin();const d=to
 function quitarAviso(){if(role!=='admin'||!A||A.avisoDay!==today()||!(A.avisos>0))return;A.avisos--;A.avisoLog.pop();push('admin');emit()}
 function setCast(id,which){if(role!=='admin')return;const x=(A.cast||[]).find(c=>c.id===id);if(!x)return;x.which=which;x.appliedAt=Date.now();push('admin');emit()}
 function delCast(id){if(role!=='admin')return;const x=(A.cast||[]).find(c=>c.id===id);if(!x)return;x.which='Perdonado';x.forgiven=true;x.appliedAt=Date.now();push('admin');emit()}
+// ajuste manual de monedas (la administradora da o quita)
+function ajustar(n,note){if(role!=='admin')return false;n=parseInt(n,10);if(!n)return false;A=A||defAdmin();
+ const d=today(),why=String(note||'').trim().slice(0,120);A.coins+=n;
+ A.log.push({date:d,id:'a'+Date.now(),n:(n>0?'Monedas de tu hermana':'Tu hermana te quitó monedas')+(why?': '+why:''),b:'',d:'',res:'ajuste',coins:n,at:Date.now(),time:new Date().toTimeString().slice(0,5)});
+ if(n<0&&A.coins<=0&&!(A.cast||[]).some(x=>!x.which&&x.reason===R0))addCast(R0,d);
+ trimLog();push('admin');emit();return true}
+function newGifts(){if(role!=='kid'||!(aOK&&kOK)&&mode!=='local')return null;K=K||defKid();const a=A||defAdmin();
+ const g=a.log.filter(r=>r.res==='ajuste'&&r.coins>0);const last=g.reduce((m,r)=>Math.max(m,r.at||0),0);
+ if(K.seenGiftAt==null){K.seenGiftAt=last;push('kid');return null}
+ const nw=g.filter(r=>(r.at||0)>K.seenGiftAt);if(!nw.length)return null;
+ return{total:nw.reduce((s,r)=>s+r.coins,0),why:nw.map(r=>r.n.replace(/^Monedas de tu hermana:? ?/,'')).filter(Boolean).join(' · '),max:last}}
+function ackGifts(max){if(role!=='kid')return;K=K||defKid();K.seenGiftAt=max;push('kid')}
 function addFalta(fid,note){if(role!=='admin')return null;A=A||defAdmin();const F=FALTAS.find(x=>x.id===fid);if(!F)return null;
  const d=today(),stg=stageFor(A,d);A.faltas=A.faltas||[];
  const rep=F.lvl<=2&&A.faltas.some(x=>x.fid===fid&&x.date===yday(d)&&x.st!=='anulada');
@@ -337,6 +351,6 @@ function ackNotices(){if(role!=='kid')return;K=K||defKid();K.seenNoticeAt=Date.n
 function setSeen(l){if(role!=='kid')return;K=K||defKid();K.seenLvl=l;push('kid')}
 function resetAdmin(){if(role!=='admin')return;const pin=A&&A.cfg?A.cfg.pin:'1234';A=defAdmin();A.cfg.pin=pin;A.lastClosed=today();
  const k=K||defKid();k.req.forEach(r=>A.rst[r.id]={st:'rechazado',at:today()});k.inbox.forEach(m=>A.inboxDel[m.id]=1);push('admin');emit()}
-window.CORE={ackFrisk,RACHA,nextRacha,goalInfo:(s,list)=>goalInfo(A||defAdmin(),list,s.day,x=>s.st[x.id]==='ok'),seenWelcome,newRacha,ackRacha,FALTAS,FALTA_LVL,COMBO,isOpt:(t,ds)=>isOpt(A||defAdmin(),t,ds||today()),addFalta,anularFalta,setPedido,setExento,markWin,addCastNow,castItem,suggest,sugSet,EXTRA,weekStart,DEF_CAST,val,pen,TIERS,CASTIGOS,STAGES,stageFor:ds=>stageFor(A||defAdmin(),ds),closeOf:ds=>closeOf(A||defAdmin(),ds),addAviso,quitarAviso,setCast,delCast,setAdaptStart,ackNotices,BG_LVL,bgBest,newLosses,ackLosses,init,load,save,mark,approve,reject,addXP,request,redeemSet,bgOpen,available,reserved,sendMsg,seen,setSeen,resetAdmin,
+window.CORE={ajustar,newGifts,ackGifts,ackFrisk,RACHA,nextRacha,goalInfo:(s,list)=>goalInfo(A||defAdmin(),list,s.day,x=>s.st[x.id]==='ok'),seenWelcome,newRacha,ackRacha,FALTAS,FALTA_LVL,COMBO,isOpt:(t,ds)=>isOpt(A||defAdmin(),t,ds||today()),addFalta,anularFalta,setPedido,setExento,markWin,addCastNow,castItem,suggest,sugSet,EXTRA,weekStart,DEF_CAST,val,pen,TIERS,CASTIGOS,STAGES,stageFor:ds=>stageFor(A||defAdmin(),ds),closeOf:ds=>closeOf(A||defAdmin(),ds),addAviso,quitarAviso,setCast,delCast,setAdaptStart,ackNotices,BG_LVL,bgBest,newLosses,ackLosses,init,load,save,mark,approve,reject,addXP,request,redeemSet,bgOpen,available,reserved,sendMsg,seen,setSeen,resetAdmin,
  isReady:()=>!!(S&&S.ready),mode:()=>mode,BGS,KEY,VAL,PEN,DIF,BLK,DAYS,XPL,NAMES,IC,icon,today,ymd,parse,lvl,tasksFor,todayTasks};
 })();

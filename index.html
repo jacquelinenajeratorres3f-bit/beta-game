@@ -268,14 +268,16 @@ function portada(cb){const t=$('ttl');t.classList.add('on');welOpen=true;
 function lluvia(cb){const st=state.stage||{};
  if(state.bonusDay!==state.day||state.friskDay===state.day||!UNLOCK.frisks){cb();return}
  C.ackFrisk(state.day);const m=st.meta||99,lv=!st.adapt?4:m<=3?1:m<=5?2:m<=8?3:4;UNLOCK.frisks(lv,cb,15)}
+function regalo(cb){const g=C.newGifts();if(!g){cb();return}C.ackGifts(g.max);$('rcic').innerHTML=SVG('regalo');$('rct').textContent=`¡+${g.total} monedas!`;
+ $('rcs').textContent='Tu hermana te regaló monedas'+(g.why?': '+g.why:'.');const el=$('rcel');el.classList.add('on');el.onclick=()=>{el.classList.remove('on');cb()}}
 function racha(cb){const r=C.newRacha();if(!r){cb();return}C.ackRacha(r.max);$('rcic').innerHTML=SVG('fuego');$('rct').textContent=`¡Racha de ${r.n} días!`;
  $('rcs').textContent=`Cumpliste tu meta ${r.n} días seguidos. Ganaste +${r.c} monedas y +${r.c} XP.`;const el=$('rcel');el.classList.add('on');
  el.onclick=()=>{el.classList.remove('on');cb()}}
 function afterReady(){if(lossOpen||welOpen||$('perfil').classList.contains('on'))return;
  if(location.search.includes('bienvenida')){history.replaceState(null,'',location.pathname);portada(afterReady);return}
  const L=C.newLosses();
- const next=()=>lluvia(()=>racha(()=>UNLOCK.check(state.xp)));
- if(L&&L.n){lossOpen=true;C.ackLosses(L.max,L.maxF);UNLOCK.loss(L.total,L.n,()=>{lossOpen=false;next()},L.sub)}
+ const next=()=>regalo(()=>lluvia(()=>racha(()=>UNLOCK.check(state.xp))));
+ if(L&&L.n){lossOpen=true;C.ackLosses(L.max,L.maxF,L.maxA);UNLOCK.loss(L.total,L.n,()=>{lossOpen=false;next()},L.sub)}
  else next()}
 function reload(){const wasReady=state.ready,c0=state.coins,l0=lvl(state.xp).l,n0=Object.values(state.st).filter(v=>v==='no').length;state=C.load();const g=state.coins-c0,l1=lvl(state.xp).l,n1=Object.values(state.st).filter(v=>v==='no').length;if(g>0&&wasReady&&l1===l0)pop('+'+g);render();if(state.ready)afterReady()}
 addEventListener('pageshow',reload);

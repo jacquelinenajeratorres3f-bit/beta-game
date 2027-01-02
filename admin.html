@@ -67,7 +67,8 @@ h3{font-size:18px;margin:22px 0 10px}
 .btn:disabled{opacity:.45;cursor:default}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
-.chip.p{background:var(--line);color:var(--mut)}.chip.w{background:var(--waitbg);color:var(--wait)}.chip.ok,.chip.racha{background:var(--okbg);color:var(--ok)}.chip.no,.chip.miss,.chip.falta,.chip.combo,.chip.no{background:var(--badbg);color:var(--bad)}
+.chip.p{background:var(--line);color:var(--mut)}.chip.w{background:var(--waitbg);color:var(--wait)}.chip.ajuste{background:light-dark(#fff6d6,#3a2f0a);color:light-dark(#8a6300,#ffd23f)}
+.chip.ok,.chip.racha{background:var(--okbg);color:var(--ok)}.chip.no,.chip.miss,.chip.falta,.chip.combo,.chip.no{background:var(--badbg);color:var(--bad)}
 .chip.opt{background:light-dark(#e8eefc,#1b2540);color:light-dark(#2b4fa8,#9fb8ff)}
 .fl{display:grid;gap:14px}.flv h4{margin:0 0 8px;font-size:14px}.flb{display:flex;flex-wrap:wrap;gap:8px}
 .flb button{display:flex;align-items:center;gap:8px;text-align:start;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;font-size:14px;min-height:44px}
@@ -106,6 +107,11 @@ h3{font-size:18px;margin:22px 0 10px}
    <form class="row" id="fav" style="margin-top:10px"><input id="avnote" type="text" maxlength="120" placeholder="Motivo (opcional)" style="flex:1;min-width:160px"><button class="btn bad" type="submit">+1 aviso</button><button class="btn" type="button" id="avundo">Quitar último</button></form>
   </div>
  </div>
+ <form class="card pad" id="fadj" style="margin-bottom:18px"><h3 style="margin-top:0">Dar o quitar monedas</h3>
+  <p class="muted" style="margin:0 0 10px">Ajuste manual: cambia solo sus monedas (la experiencia no cambia). Ella lo verá en su pantalla.</p>
+  <div class="two"><div><label for="adjn">Cantidad</label><input id="adjn" type="text" inputmode="numeric" placeholder="Ej: 20" required></div><div><label for="adjr">Motivo (opcional)</label><input id="adjr" type="text" maxlength="120" placeholder="Ej: ayudó a poner la mesa"></div></div>
+  <div class="row" style="margin-top:12px"><button class="btn pri" type="submit" data-s="1">+ Dar monedas</button><button class="btn bad" type="submit" data-s="-1">− Quitar monedas</button></div>
+  <div id="adjl"></div></form>
  <div class="card pad" id="faltaw" style="margin-bottom:18px"></div>
  <div id="castw"></div>
  <form class="row" id="fcast" style="margin:-6px 0 18px"><input id="castr" type="text" maxlength="120" placeholder="Motivo de un castigo directo (opcional)" style="flex:1;min-width:180px"><button class="btn bad" type="submit">Agregar castigo</button></form>
@@ -274,7 +280,7 @@ dialog form{padding:20px}
 const C=window.CORE,$=id=>document.getElementById(id);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let S=C.init('admin',()=>{const n0=(S.inbox||[]).length;S=C.load();if((S.inbox||[]).length>n0&&n0)toast('Tienes un mensaje nuevo de ella');render()}),view='hoy';
-const ST={p:'Pendiente',w:'Esperando aprobación',ok:'Aprobada',no:'Rechazada',miss:'No hecha',falta:'Falta',combo:'Día incompleto',racha:'Premio de racha'};
+const ST={p:'Pendiente',w:'Esperando aprobación',ok:'Aprobada',no:'Rechazada',miss:'No hecha',falta:'Falta',combo:'Día incompleto',racha:'Premio de racha',ajuste:'Ajuste manual'};
 const fmtD=ds=>C.parse(ds).toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'});
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
 function evMsg(ev){const m=ev.map(e=>e.type==='level'?`¡Subió al nivel ${e.l}: ${e.name}!`:e.type==='phase'?`¡Completó ${e.name}! +50 monedas`:e.type==='bonus'?'¡Día completo! +15 de bonus':'').filter(Boolean);if(m.length)toast(m.join(' · '))}
@@ -310,8 +316,10 @@ function faltaCard(){const st=S.stage||{},y=(()=>{const d=C.parse(S.day);d.setDa
   <input type="text" id="fnote" maxlength="120" placeholder="Nota (opcional): qué pasó" style="margin-bottom:12px">
   <div class="fl">${[1,2,3,4].map(l=>`<div class="flv"><h4>Nivel ${l} · −${C.FALTA_LVL[l]} monedas</h4><div class="flb">${C.FALTAS.filter(F=>F.lvl===l).map(btn).join('')}</div></div>`).join('')}</div>
   ${hoyF.length?`<h4 style="margin:16px 0 6px">Faltas de hoy</h4>${hoyF.map(f=>`<div class="dl" style="grid-template-columns:auto 1fr auto auto;align-items:center"><span class="ico">${C.icon(f.i)}</span><span>${esc(f.n)}<span class="muted">${f.note?' · '+esc(f.note):''} · Nivel ${f.lvlA}${f.why?' · '+esc(f.why):''}</span></span><b style="color:var(--bad)">${f.st==='anulada'?'Anulada':'−'+f.coins}</b>${f.st==='anulada'?'<span></span>':`<button class="lnk" type="button" data-fan="${f.id}">Anular</button>`}</div>`).join('')}`:''}`;}
+function adjList(){const L=S.log.filter(r=>r.res==='ajuste').slice(-5).reverse();
+ $('adjl').innerHTML=L.length?`<h4 style="margin:16px 0 6px">Últimos ajustes</h4>${L.map(r=>`<div class="dl" style="grid-template-columns:1fr auto auto;align-items:center"><span>${esc(r.n.replace(/^(Monedas de tu hermana|Tu hermana te quitó monedas):? ?/,'')||'Sin motivo')} <span class="muted">· ${fmtD(r.date)}${r.time?' '+r.time:''}</span></span><b style="color:${r.coins>0?'var(--ok)':'var(--bad)'}">${r.coins>0?'+':''}${r.coins}</b><span></span></div>`).join('')}`:''}
 function hoy(){
- faltaCard();
+ faltaCard();adjList();
  adaptCard();castCard();$('avn').textContent=(S.avisos||0)+'/3';
 
  inbox();
@@ -469,6 +477,9 @@ $('v-hoy').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
  else if(b.id==='avundo'){C.quitarAviso();S=C.load();render()}
  else if(b.dataset.cap){const i=+document.querySelector(`[data-cs="${b.dataset.cap}"]`).value;C.setCast(+b.dataset.cap,(S.castList[i]||{}).n||'Castigo');S=C.load();toast('Castigo aplicado: ella lo verá en Reglas');render()}
  else if(b.dataset.cdel){C.delCast(+b.dataset.cdel);S=C.load();render()}});
+$('fadj').addEventListener('submit',e=>{e.preventDefault();const sgn=+((e.submitter&&e.submitter.dataset.s)||1),n=parseInt($('adjn').value,10);
+ if(!(n>0)){toast('Escribe una cantidad mayor a 0');return}
+ if(C.ajustar(sgn*n,$('adjr').value)){$('adjn').value='';$('adjr').value='';S=C.load();toast(sgn>0?`Le diste ${n} monedas`:`Le quitaste ${n} monedas`);render()}});
 $('faltaw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.fal){const r=C.addFalta(b.dataset.fal,$('fnote').value.trim());$('fnote').value='';S=C.load();toast(r&&r.coins?`Falta registrada: −${r.coins} monedas`:'Falta anotada (sin descuento)');render()}
  else if(b.dataset.fan){C.anularFalta(+b.dataset.fan);S=C.load();toast('Falta anulada: se devolvieron las monedas');render()}});
@@ -480,7 +491,7 @@ $('fav').addEventListener('submit',e=>{e.preventDefault();const c=C.addAviso($('
 let wkOff=0;
 function weekDays(){const t=C.parse(C.today()),wd=(t.getDay()+6)%7,m=new Date(t);m.setDate(t.getDate()-wd+wkOff*7);return [...Array(7)].map((_,i)=>{const d=new Date(m);d.setDate(m.getDate()+i);return C.ymd(d)})}
 function semData(){const days=weekDays(),ids=new Map();
- S.tasks.forEach(t=>ids.set(t.id,t.n));S.log.forEach(r=>{if(days.includes(r.date)&&r.res!=='falta'&&r.res!=='combo'&&r.res!=='racha'&&!ids.has(r.id))ids.set(r.id,r.n)});
+ S.tasks.forEach(t=>ids.set(t.id,t.n));S.log.forEach(r=>{if(days.includes(r.date)&&r.res!=='falta'&&r.res!=='combo'&&r.res!=='racha'&&r.res!=='ajuste'&&!ids.has(r.id))ids.set(r.id,r.n)});
  const rows=[...ids].map(([id,n])=>({n,c:days.map(ds=>{const rs=S.log.filter(r=>r.date===ds&&r.id===id);
   if(rs.some(r=>r.res==='ok'))return['✓','ok'];if(rs.some(r=>r.res==='miss'&&r.coins<0))return['✗','x'];if(rs.some(r=>r.res==='miss'))return['–','z'];
   if(ds===S.day&&S.st[id])return S.st[id]==='w'?['⏳','w']:S.st[id]==='no'?['↺','x']:['',''];
